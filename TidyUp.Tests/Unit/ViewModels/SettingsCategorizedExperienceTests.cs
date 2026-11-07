@@ -53,6 +53,20 @@ public class SettingsCategorizedExperienceTests : IDisposable
     }
 
     [Fact]
+    public void EditingSettings_MarksTheEditorDirty_AndDiscardRestoresTheSavedValue()
+    {
+        var vm = new SettingsViewModel(_settingsRepo, _backupManagerMock.Object);
+        var original = vm.Settings.LogRetentionDays;
+
+        vm.Settings.LogRetentionDays = original + 7;
+
+        vm.IsDirty.Should().BeTrue();
+        vm.DiscardChangesCommand.Execute(null);
+        vm.Settings.LogRetentionDays.Should().Be(original);
+        vm.IsDirty.Should().BeFalse();
+    }
+
+    [Fact]
     public void SelectCategory_SwitchesActiveSectionAndUpdatesProperties()
     {
         var vm = new SettingsViewModel(_settingsRepo, _backupManagerMock.Object);

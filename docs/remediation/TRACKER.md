@@ -3,6 +3,7 @@
 **Baseline Tag:** `v1.2.0`  
 **Current Commit:** `59d3bb45d7ca622ec3a80a7c2b3b0ff21e89358c`  
 **Baseline Test Suite:** 623 passed, 0 failed, 0 skipped (.NET 9.0.320, Windows 11 Build 10.0.26300)  
+**Current Test Suite:** 844 passed, 0 failed, 0 skipped (.NET 9.0)  
 **Execution Contract:** `docs/REMEDIATION_TASK_CATALOG_v1.2.0.md` (Revision 2)
 
 ---
@@ -96,3 +97,8 @@
 | Task ID | Title / Focus | State | Dependencies | Current SHA | Evidence / Notes | Next Action |
 | :--- | :--- | :---: | :--- | :---: | :--- | :--- |
 | `TASK-REM-39` | Release candidate packaging, provenance & handoff | **DONE** | Phase 7 Gate | `c9f7505` | Official v1.2.1 release packaged; startup deadlock resolved; empty state action duplication resolved (Option A); wizard buttons and browse controls harmonized; win-x64 framework-dependent & self-contained zips, SHA-256 manifest, release verification doc; ready for publication | Phase 8 Gate Passed → Release Published |
+
+### Phase 9: GUI Remediation & Atomic Design System (GUI-010 through GUI-039)
+| Task ID | Title / Focus | State | Dependencies | Current SHA | Evidence / Notes | Next Action |
+| :--- | :--- | :---: | :--- | :---: | :--- | :--- |
+| `TASK-GUI-010-039` | Complete GUI Remediation & Atomic Design System Implementation | **DONE** | Phase 8 Gate / `docs/GUI_REMEDIATION_PLAN_2026-11-04.md` | Working Tree | All 30 findings (GUI-010 through GUI-039) implemented & verified: preview generation & approval gating, truthful overview metrics, folder status separation, explicit log filters & retention, Help/About consolidation, dirty tracking & discard guards, shortcut scoping, semantic token palette (WCAG AA), dead view elimination, accessible 32/36px target sizes, nested card flattening, 6-level type scale, sentence-case badges, compact empty states, danger action text labeling; 844 tests passing | Verification complete; visual matrix checks on running binary |

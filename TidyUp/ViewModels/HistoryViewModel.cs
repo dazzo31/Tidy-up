@@ -819,8 +819,9 @@ public partial class HistoryViewModel : ObservableObject
     {
         if (string.IsNullOrEmpty(value)) return string.Empty;
 
-        // Prevent spreadsheet formula injection (=, +, -, @, tab)
-        if (value.Length > 0 && (value[0] == '=' || value[0] == '+' || value[0] == '-' || value[0] == '@' || value[0] == '\t'))
+        // Prevent spreadsheet formula injection (=, +, -, @, tab) even if preceded by whitespace
+        var trimmed = value.TrimStart(' ', '\t', '\r', '\n');
+        if (trimmed.Length > 0 && (trimmed[0] == '=' || trimmed[0] == '+' || trimmed[0] == '-' || trimmed[0] == '@'))
         {
             value = "'" + value;
         }

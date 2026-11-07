@@ -5,6 +5,7 @@ using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Win32;
+using MaterialDesignThemes.Wpf;
 using TidyUp.Data.Repositories;
 using TidyUp.Models.Domain;
 using TidyUp.Models.Enums;
@@ -28,21 +29,31 @@ public partial class MonitoredFolderItemViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsTransientLocation))]
+    [NotifyPropertyChangedFor(nameof(AccessStatus))]
+    [NotifyPropertyChangedFor(nameof(IsReady))]
     private string _path = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccessStatus))]
+    [NotifyPropertyChangedFor(nameof(IsReady))]
     private bool _exists;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccessStatus))]
+    [NotifyPropertyChangedFor(nameof(IsReady))]
     private bool _hasReadPermission;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccessStatus))]
+    [NotifyPropertyChangedFor(nameof(IsReady))]
     private bool _hasWritePermission;
 
     [ObservableProperty]
     private string _permissionStatus = "Checking...";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccessStatus))]
+    [NotifyPropertyChangedFor(nameof(IsReady))]
     private bool _isSystemProtected;
 
     [ObservableProperty]
@@ -57,6 +68,8 @@ public partial class MonitoredFolderItemViewModel : ObservableObject
     private ObservableCollection<string> _exclusionPatterns = new();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RuleLinkStatus))]
+    [NotifyPropertyChangedFor(nameof(IsReady))]
     private int _linkedRulesCount;
 
     [ObservableProperty]
@@ -66,9 +79,15 @@ public partial class MonitoredFolderItemViewModel : ObservableObject
     private List<Guid> _linkedRuleIds = new();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MonitoringStatus))]
+    [NotifyPropertyChangedFor(nameof(IsReady))]
     private string _watcherStatus = "Watching";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PauseResumeLabel))]
+    [NotifyPropertyChangedFor(nameof(PauseResumeIcon))]
+    [NotifyPropertyChangedFor(nameof(MonitoringStatus))]
+    [NotifyPropertyChangedFor(nameof(IsReady))]
     private bool _isPaused;
 
     public string RecursiveDisplay => IncludeSubfolders ? "Includes subfolders" : "Top-level only";
@@ -79,6 +98,21 @@ public partial class MonitoredFolderItemViewModel : ObservableObject
     public bool IsTransientLocation => TransientLocations.IsTransient(Path);
 
     public bool IsHealthy => Exists && HasReadPermission && HasWritePermission && !IsSystemProtected;
+
+    public string AccessStatus => !Exists ? "Missing" : IsSystemProtected ? "Protected" :
+        !HasReadPermission || !HasWritePermission ? "Access denied" : "Available";
+
+    public string RuleLinkStatus => LinkedRulesCount == 0 ? "No linked rule" :
+        LinkedRulesCount == 1 ? "1 linked rule" : $"{LinkedRulesCount} linked rules";
+
+    public string MonitoringStatus => IsPaused ? "Paused" : WatcherStatus;
+
+    public bool IsReady => IsHealthy && LinkedRulesCount > 0 &&
+        string.Equals(MonitoringStatus, "Watching", StringComparison.OrdinalIgnoreCase);
+
+    public string PauseResumeLabel => IsPaused ? "Resume monitoring" : "Pause monitoring";
+
+    public PackIconKind PauseResumeIcon => IsPaused ? PackIconKind.PlayCircleOutline : PackIconKind.PauseCircleOutline;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanScan))]
@@ -168,6 +202,7 @@ public partial class FoldersViewModel : ObservableObject
     public Func<string?>? FolderPickerCallback { get; set; }
     public Action<Guid>? RequestEditRuleCallback { get; set; }
     public Action<string>? RequestCreateRuleForFolderCallback { get; set; }
+    public Func<string, string, bool>? ConfirmRemoveFolderCallback { get; set; }
 
     public FoldersViewModel(
         IRuleRepository ruleRepository,
@@ -579,7 +614,7 @@ public partial class FoldersViewModel : ObservableObject
             NewFolderExclusionsInput = string.Empty;
             if (path.StartsWith(@"\\"))
             {
-                StatusMessage = $"Added monitored directory: {path}. Note: Remote UNC share monitoring is [Integration Pending] in this release.";
+                StatusMessage = $"Added folder: {path}. Network folders are not monitored automatically.";
             }
             else
             {
@@ -716,6 +751,61 @@ public partial class FoldersViewModel : ObservableObject
             folder.WatcherStatus = folder.IsPaused ? "Paused" : (folder.IsHealthy ? "Watching" : "Degraded");
             folder.RefreshStatus();
             StatusMessage = $"Failed to change pause state for '{folder.Path}': {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    public async Task RemoveStandaloneFolderAsync(MonitoredFolderItemViewModel? folder)
+    {
+        if (folder == null) return;
+
+        if (!folder.IsStandalone)
+        {
+            StatusMessage = "This folder is linked to a rule. Open the rule to remove the folder from it.";
+            return;
+        }
+
+        var confirm = ConfirmRemoveFolderCallback?.Invoke(
+            $"Remove '{folder.Path}' from TidyUp? This does not delete files from the folder.",
+            "Remove folder") ??
+            System.Windows.MessageBox.Show(
+                $"Remove '{folder.Path}' from TidyUp? This does not delete files from the folder.",
+                "Remove folder",
+                System.Windows.MessageBoxButton.YesNo,
+                System.Windows.MessageBoxImage.Warning) == System.Windows.MessageBoxResult.Yes;
+
+        if (!confirm)
+        {
+            StatusMessage = "Remove folder cancelled.";
+            return;
+        }
+
+        try
+        {
+            if (_monitoredFolderCatalog != null)
+            {
+                var removed = await _monitoredFolderCatalog.RemoveStandaloneFolderAsync(folder.Path);
+                if (!removed)
+                {
+                    StatusMessage = "The folder could not be removed because it is linked to a rule or no longer exists.";
+                    return;
+                }
+
+                await _monitoredFolderCatalog.RefreshAsync();
+                SyncFoldersFromCatalog(_monitoredFolderCatalog.Folders);
+            }
+            else
+            {
+                MonitoredFolders.Remove(folder);
+            }
+
+            UpdateStats();
+            FilterFolders();
+            StatusMessage = $"Removed folder '{folder.Path}' from TidyUp.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Failed to remove folder '{folder.Path}': {ex.Message}";
         }
     }
 

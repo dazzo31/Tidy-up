@@ -304,8 +304,6 @@ public class UiWorkflowEndToEndIntegrationTests : IDisposable
         provider.GetRequiredService<HistoryViewModel>().Should().NotBeNull();
         provider.GetRequiredService<RuleEvaluationInspectorViewModel>().Should().NotBeNull();
         provider.GetRequiredService<ExecutionSummaryViewModel>().Should().NotBeNull();
-        provider.GetRequiredService<RuleConflictsViewModel>().Should().NotBeNull();
-        provider.GetRequiredService<RuleRevisionDiffViewModel>().Should().NotBeNull();
         provider.GetRequiredService<FoldersViewModel>().Should().NotBeNull();
         provider.GetRequiredService<ActionEditorViewModel>().Should().NotBeNull();
     }

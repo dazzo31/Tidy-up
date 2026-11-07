@@ -23,13 +23,13 @@ public partial class StatusCard : UserControl
         DependencyProperty.Register(nameof(Icon), typeof(PackIconKind), typeof(StatusCard), new PropertyMetadata(PackIconKind.Information));
 
     public static readonly DependencyProperty IconForegroundProperty =
-        DependencyProperty.Register(nameof(IconForeground), typeof(Brush), typeof(StatusCard), new PropertyMetadata(Brushes.DodgerBlue));
+        DependencyProperty.Register(nameof(IconForeground), typeof(Brush), typeof(StatusCard), new PropertyMetadata(null));
 
     public static readonly DependencyProperty BadgeTextProperty =
         DependencyProperty.Register(nameof(BadgeText), typeof(string), typeof(StatusCard), new PropertyMetadata(string.Empty));
 
     public static readonly DependencyProperty BadgeBackgroundProperty =
-        DependencyProperty.Register(nameof(BadgeBackground), typeof(Brush), typeof(StatusCard), new PropertyMetadata(Brushes.Transparent));
+        DependencyProperty.Register(nameof(BadgeBackground), typeof(Brush), typeof(StatusCard), new PropertyMetadata(null));
 
     public string Title
     {
@@ -55,9 +55,9 @@ public partial class StatusCard : UserControl
         set => SetValue(IconProperty, value);
     }
 
-    public Brush IconForeground
+    public Brush? IconForeground
     {
-        get => (Brush)GetValue(IconForegroundProperty);
+        get => (Brush?)GetValue(IconForegroundProperty);
         set => SetValue(IconForegroundProperty, value);
     }
 
@@ -67,15 +67,17 @@ public partial class StatusCard : UserControl
         set => SetValue(BadgeTextProperty, value);
     }
 
-    public Brush BadgeBackground
+    public Brush? BadgeBackground
     {
-        get => (Brush)GetValue(BadgeBackgroundProperty);
+        get => (Brush?)GetValue(BadgeBackgroundProperty);
         set => SetValue(BadgeBackgroundProperty, value);
     }
 
     public StatusCard()
     {
         InitializeComponent();
+        SetResourceReference(IconForegroundProperty, "DsAccentBrush");
+        SetResourceReference(BadgeBackgroundProperty, "DsSurfaceSubtleBrush");
     }
 }
 

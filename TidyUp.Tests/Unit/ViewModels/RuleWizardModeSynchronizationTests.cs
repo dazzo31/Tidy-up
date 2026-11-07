@@ -123,6 +123,47 @@ public class RuleWizardModeSynchronizationTests : IDisposable
     }
 
     [Fact]
+    public void MainWindowViewModel_SetEditorMode_DoesNotMarkACleanRuleDirty()
+    {
+        var rule = new Rule
+        {
+            Name = "Clean Rule",
+            MonitoredFolders = { new MonitoredFolder { Path = @"C:\Incoming" } },
+            Actions = { new MoveFileAction { DestinationPath = @"C:\Archive", Order = 1 } }
+        };
+
+        _mainViewModel.SelectedRule = rule;
+        _mainViewModel.IsRuleDirty.Should().BeFalse();
+        rule.IsDirty.Should().BeFalse();
+
+        _mainViewModel.SetEditorMode(RuleEditorMode.AdvancedTabs);
+
+        _mainViewModel.IsRuleDirty.Should().BeFalse("switching editor projections is not a user edit");
+        rule.IsDirty.Should().BeFalse();
+
+        _mainViewModel.SetEditorMode(RuleEditorMode.GuidedWorkflow);
+
+        _mainViewModel.IsRuleDirty.Should().BeFalse();
+        rule.IsDirty.Should().BeFalse();
+    }
+
+    [Fact]
+    public void MainWindowViewModel_GuidedSaveIsUnavailableBeforeReview()
+    {
+        _mainViewModel.SelectedRule = new Rule
+        {
+            Name = "Draft",
+            MonitoredFolders = { new MonitoredFolder { Path = @"C:\Incoming" } }
+        };
+
+        _mainViewModel.CurrentEditorMode.Should().Be(RuleEditorMode.GuidedWorkflow);
+        _mainViewModel.WizardViewModel.IsReviewStage.Should().BeFalse();
+
+        _mainViewModel.SaveRuleCommand.CanExecute(null).Should().BeFalse(
+            "the guided wizard owns saving and only exposes it at Review");
+    }
+
+    [Fact]
     public void RuleWizardViewModel_ToggleRuleEnabled_UpdatesEnabledSeparatelyFromSave()
     {
         _wizardViewModel.IsRuleEnabled = false;
@@ -159,6 +200,19 @@ public class RuleWizardModeSynchronizationTests : IDisposable
         _mainViewModel.CurrentEditorMode.Should().Be(RuleEditorMode.GuidedWorkflow);
         _mainViewModel.CurrentView.Should().Be(NavigationView.RuleEditor);
         _mainViewModel.IsRuleDirty.Should().BeTrue();
+    }
+
+    [Fact]
+    public void MainWindowViewModel_CreateRuleFromStandaloneFolder_PrefillsTheGuidedDraft()
+    {
+        var folderPath = @"C:\Incoming";
+
+        _mainViewModel.FoldersViewModel.RequestCreateRuleForFolderCallback!.Invoke(folderPath);
+
+        _mainViewModel.CurrentView.Should().Be(NavigationView.RuleEditor);
+        _mainViewModel.SelectedRule.Should().NotBeNull();
+        _mainViewModel.WizardViewModel.MonitoredFolders.Should().ContainSingle()
+            .Which.Path.Should().Be(folderPath);
     }
 
     [Fact]

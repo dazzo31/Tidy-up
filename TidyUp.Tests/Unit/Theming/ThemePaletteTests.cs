@@ -17,6 +17,21 @@ public class ThemePaletteTests
 
     private static readonly (string Foreground, string Background)[] ReadablePairs =
     [
+        ("DsTextPrimaryBrush", "DsCanvasBrush"),
+        ("DsTextPrimaryBrush", "DsSurfaceBrush"),
+        ("DsTextSecondaryBrush", "DsSurfaceBrush"),
+        ("DsAccentBrush", "DsSurfaceBrush"),
+        ("DsAccentBrush", "DsAccentSubtleBrush"),
+        ("DsOnAccentBrush", "DsAccentBrush"),
+        ("DsSuccessBrush", "DsSurfaceBrush"),
+        ("DsSuccessBrush", "DsSuccessSubtleBrush"),
+        ("DsWarningBrush", "DsSurfaceBrush"),
+        ("DsWarningBrush", "DsWarningSubtleBrush"),
+        ("DsCriticalBrush", "DsSurfaceBrush"),
+        ("DsCriticalBrush", "DsCriticalSubtleBrush"),
+        ("DsOnCriticalBrush", "DsCriticalBrush"),
+        ("DsCodeTextBrush", "DsCodeSurfaceBrush"),
+        ("DsTextDisabledBrush", "DsSurfaceBrush"),
         ("Win11TextPrimaryBrush", "Win11SurfaceBrush"),
         ("Win11TextPrimaryBrush", "Win11SubtleSurfaceBrush"),
         ("Win11TextSecondaryBrush", "Win11SurfaceBrush"),
@@ -110,6 +125,32 @@ public class ThemePaletteTests
     {
         ContrastRatio("#000000", "#FFFFFF").Should().BeApproximately(21.0, 0.01);
         ContrastRatio("#777777", "#FFFFFF").Should().BeApproximately(4.48, 0.01);
+    }
+
+    [Theory]
+    [MemberData(nameof(Palettes))]
+    public void SurfaceHierarchy_HasDistinctLevelsInBothThemes(string palette)
+    {
+        var colors = ResolveBrushColors(palette);
+
+        if (palette.Contains("Dark", StringComparison.OrdinalIgnoreCase))
+        {
+            var canvasLum = RelativeLuminance(colors["DsCanvasBrush"]);
+            var surfaceLum = RelativeLuminance(colors["DsSurfaceBrush"]);
+            var subtleLum = RelativeLuminance(colors["DsSurfaceSubtleBrush"]);
+            var raisedLum = RelativeLuminance(colors["DsSurfaceRaisedBrush"]);
+            var borderLum = RelativeLuminance(colors["DsBorderBrush"]);
+
+            canvasLum.Should().BeLessThan(surfaceLum, "canvas should be darker than surface in dark mode");
+            surfaceLum.Should().BeLessThan(subtleLum, "surface should be darker than subtle surface in dark mode");
+            subtleLum.Should().BeLessThan(raisedLum, "subtle surface should be darker than raised surface in dark mode");
+            raisedLum.Should().BeLessThan(borderLum, "raised surface should have less luminance than borders in dark mode");
+        }
+        else
+        {
+            colors["DsCanvasBrush"].Should().NotBe(colors["DsSurfaceBrush"], "canvas and surface must be visually distinct in light mode");
+            colors["DsSurfaceBrush"].Should().NotBe(colors["DsBorderBrush"], "surface and border must be distinct in light mode");
+        }
     }
 
     private static HashSet<string> Keys(string relativePath) =>

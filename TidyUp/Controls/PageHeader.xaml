@@ -14,12 +14,12 @@
 
         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
             <TextBlock x:Name="TitleText"
-                       Style="{StaticResource Win11PageTitleTextBlock}"
+                       Style="{StaticResource DsText.PageTitle}"
                        Text="{Binding Title, RelativeSource={RelativeSource AncestorType=UserControl}}"
                        AutomationProperties.HeadingLevel="Level1"/>
             <TextBlock x:Name="SubtitleText"
-                       Style="{StaticResource Win11PageSubtitleTextBlock}"
-                       Margin="0,2,0,0"
+                       Style="{StaticResource DsText.PageSubtitle}"
+                       Margin="0,4,0,0"
                        Text="{Binding Subtitle, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
         </StackPanel>
 

@@ -204,8 +204,16 @@ public partial class DashboardViewModel : ObservableObject
     [ObservableProperty]
     private int _totalErrors;
 
+    partial void OnTotalFilesProcessedChanged(int value) => OnPropertyChanged(nameof(SuccessRateSubtitle));
+
+    partial void OnTotalErrorsChanged(int value) => OnPropertyChanged(nameof(SuccessRateSubtitle));
+
     [ObservableProperty]
-    private string _successRateFormatted = "100%";
+    private string _successRateFormatted = "No data";
+
+    public string SuccessRateSubtitle => TotalFilesProcessed == 0
+        ? "No runs yet"
+        : $"{TotalErrors} failure(s) logged";
 
     [ObservableProperty]
     private int _activeRuleCount;
@@ -405,7 +413,7 @@ public partial class DashboardViewModel : ObservableObject
             }
             else
             {
-                SuccessRateFormatted = "100%";
+                SuccessRateFormatted = "No data";
             }
 
             // 3. Synchronize monitored folders from single-source-of-truth catalog (or normalized fallback)
@@ -607,6 +615,12 @@ public partial class DashboardViewModel : ObservableObject
     private void NavigateToRuleEditor()
     {
         RequestNavigate?.Invoke(NavigationView.RuleEditor);
+    }
+
+    [RelayCommand]
+    private void NavigateToFolders()
+    {
+        RequestNavigate?.Invoke(NavigationView.Folders);
     }
 
     [RelayCommand]

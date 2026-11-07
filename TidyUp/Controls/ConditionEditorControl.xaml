@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:TidyUp.Models.Domain"
+             xmlns:controls="clr-namespace:TidyUp.Controls"
              xmlns:enums="clr-namespace:TidyUp.Models.Enums"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:automation="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -12,8 +13,8 @@
     <UserControl.Resources>
         <!-- ConditionGroup (Nested Container) Template -->
         <DataTemplate DataType="{x:Type local:ConditionGroup}">
-            <Border Background="{DynamicResource MaterialDesignCardBackground}"
-                    BorderBrush="{DynamicResource MaterialDesignPrimaryBrush}"
+            <Border Background="{DynamicResource DsSurfaceBrush}"
+                    BorderBrush="{DynamicResource DsAccentBrush}"
                     BorderThickness="3,1,1,1"
                     Padding="12"
                     Margin="0,4,0,8"
@@ -30,13 +31,13 @@
                         </Grid.ColumnDefinitions>
 
                         <Border Grid.Column="0"
-                                Background="{DynamicResource MaterialDesignPrimaryBrush}"
-                                CornerRadius="4"
-                                Padding="8,4"
+                                Style="{StaticResource DsTag.Neutral}"
+
+
                                 Margin="0,0,8,0">
-                            <TextBlock Text="GROUP"
-                                       Foreground="{DynamicResource PrimaryHueMidForegroundBrush}"
-                                       FontWeight="Bold"
+                            <TextBlock Text="Group"
+                                       Foreground="{DynamicResource DsTextSecondaryBrush}"
+                                       FontWeight="SemiBold"
                                        FontSize="11"/>
                         </Border>
 
@@ -66,24 +67,25 @@
                                     Content="+ Condition"
                                     Command="{Binding DataContext.AddConditionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding}"
-                                    Height="28"
+                                    MinHeight="{StaticResource DsControlHeightDense}"
+                                    Height="32"
                                     Padding="8,0"
                                     Margin="0,0,4,0"/>
                             <Button Style="{StaticResource MaterialDesignFlatButton}"
                                     Content="+ Group"
                                     Command="{Binding DataContext.AddGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding}"
-                                    Height="28"
+                                    MinHeight="{StaticResource DsControlHeightDense}"
+                                    Height="32"
                                     Padding="8,0"
                                     Margin="0,0,4,0"/>
-                            <Button Style="{StaticResource MaterialDesignIconButton}"
+                            <Button Style="{StaticResource DsButton.Danger}"
                                     Command="{Binding DataContext.RemoveConditionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding}"
                                     AutomationProperties.Name="Remove condition group"
-                                    Foreground="{DynamicResource Win11ErrorBrush}"
                                     ToolTip="Remove this group"
-                                    Width="28" Height="28">
-                                <materialDesign:PackIcon Kind="TrashCanOutline" Width="18" Height="18"/>
+                                    MinHeight="32">
+                                <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="TrashCanOutline" Width="18" Height="18" Margin="0,0,4,0"/><TextBlock Text="Remove"/></StackPanel>
                             </Button>
                         </StackPanel>
                     </Grid>
@@ -113,8 +115,8 @@
 
         <!-- FileNameCondition Template -->
         <DataTemplate DataType="{x:Type local:FileNameCondition}">
-            <Border Background="{DynamicResource MaterialDesignCardBackground}"
-                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+            <Border Background="{DynamicResource DsSurfaceBrush}"
+                    BorderBrush="{DynamicResource DsBorderBrush}"
                     BorderThickness="1"
                     Padding="12"
                     Margin="0,0,0,8"
@@ -154,12 +156,12 @@
                                  AutomationProperties.Name="File name value"
                                  Margin="0,0,8,0"/>
                         <Button Grid.Column="3"
-                                Style="{StaticResource MaterialDesignIconButton}"
+                                Style="{StaticResource DsButton.Danger}"
                                 Command="{Binding DataContext.RemoveConditionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 CommandParameter="{Binding}"
                                 AutomationProperties.Name="Remove condition"
                                 ToolTip="Remove">
-                            <materialDesign:PackIcon Kind="Close" Width="20" Height="20"/>
+                            <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Close" Width="20" Height="20" Margin="0,0,4,0"/><TextBlock Text="Remove"/></StackPanel>
                         </Button>
                     </Grid>
                     <!-- Regex validation error feedback -->
@@ -183,8 +185,8 @@
         
         <!-- FileExtensionCondition Template -->
         <DataTemplate DataType="{x:Type local:FileExtensionCondition}">
-            <Border Background="{DynamicResource MaterialDesignCardBackground}"
-                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+            <Border Background="{DynamicResource DsSurfaceBrush}"
+                    BorderBrush="{DynamicResource DsBorderBrush}"
                     BorderThickness="1"
                     Padding="12"
                     Margin="0,0,0,8"
@@ -219,12 +221,12 @@
                              AutomationProperties.Name="Extension value"
                              Margin="0,0,8,0"/>
                     <Button Grid.Column="3"
-                            Style="{StaticResource MaterialDesignIconButton}"
+                            Style="{StaticResource DsButton.Danger}"
                             Command="{Binding DataContext.RemoveConditionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                             CommandParameter="{Binding}"
                             AutomationProperties.Name="Remove condition"
                             ToolTip="Remove">
-                        <materialDesign:PackIcon Kind="Close" Width="20" Height="20"/>
+                        <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Close" Width="20" Height="20" Margin="0,0,4,0"/><TextBlock Text="Remove"/></StackPanel>
                     </Button>
                 </Grid>
             </Border>
@@ -232,8 +234,8 @@
         
         <!-- FileSizeCondition Template -->
         <DataTemplate DataType="{x:Type local:FileSizeCondition}">
-            <Border Background="{DynamicResource MaterialDesignCardBackground}"
-                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+            <Border Background="{DynamicResource DsSurfaceBrush}"
+                    BorderBrush="{DynamicResource DsBorderBrush}"
                     BorderThickness="1"
                     Padding="12"
                     Margin="0,0,0,8"
@@ -274,12 +276,12 @@
                               AutomationProperties.Name="Size unit"
                               Margin="0,0,8,0"/>
                     <Button Grid.Column="4"
-                            Style="{StaticResource MaterialDesignIconButton}"
+                            Style="{StaticResource DsButton.Danger}"
                             Command="{Binding DataContext.RemoveConditionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                             CommandParameter="{Binding}"
                             AutomationProperties.Name="Remove condition"
                             ToolTip="Remove">
-                        <materialDesign:PackIcon Kind="Close" Width="20" Height="20"/>
+                        <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Close" Width="20" Height="20" Margin="0,0,4,0"/><TextBlock Text="Remove"/></StackPanel>
                     </Button>
                 </Grid>
             </Border>
@@ -287,8 +289,8 @@
         
         <!-- FileDateCondition Template -->
         <DataTemplate DataType="{x:Type local:FileDateCondition}">
-            <Border Background="{DynamicResource MaterialDesignCardBackground}"
-                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+            <Border Background="{DynamicResource DsSurfaceBrush}"
+                    BorderBrush="{DynamicResource DsBorderBrush}"
                     BorderThickness="1"
                     Padding="12"
                     Margin="0,0,0,8"
@@ -329,12 +331,12 @@
                                   AutomationProperties.Name="Date operator"
                                   Margin="0,0,8,0"/>
                         <Button Grid.Column="4"
-                                Style="{StaticResource MaterialDesignIconButton}"
+                                Style="{StaticResource DsButton.Danger}"
                                 Command="{Binding DataContext.RemoveConditionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 CommandParameter="{Binding}"
                                 AutomationProperties.Name="Remove condition"
                                 ToolTip="Remove">
-                            <materialDesign:PackIcon Kind="Close" Width="20" Height="20"/>
+                            <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Close" Width="20" Height="20" Margin="0,0,4,0"/><TextBlock Text="Remove"/></StackPanel>
                         </Button>
                     </Grid>
                     <!-- Context-sensitive Date / Days Editor -->
@@ -406,7 +408,7 @@
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="16">
                 <!-- Root Group Header -->
-                <Border Background="{DynamicResource MaterialDesignDivider}"
+                <Border Background="{DynamicResource DsSurfaceSubtleBrush}"
                         Padding="12"
                         CornerRadius="4"
                         Margin="0,0,0,8">
@@ -439,12 +441,13 @@
                              Margin="16,0,0,0"/>
 
                 <!-- Empty State -->
-                <TextBlock Text="No conditions defined. Click 'Add Condition' to start."
-                          Opacity="0.6"
+                <controls:EmptyStateControl IconKind="FilterOutline"
+                          Title="No conditions yet"
+                          Description="Add a condition to define which files this rule matches."
                           HorizontalAlignment="Center"
                           Margin="0,32">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
+                    <controls:EmptyStateControl.Style>
+                        <Style TargetType="controls:EmptyStateControl">
                             <Setter Property="Visibility" Value="Collapsed"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding RootCondition.Conditions.Count}" Value="0">
@@ -452,8 +455,8 @@
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                    </controls:EmptyStateControl.Style>
+                </controls:EmptyStateControl>
             </StackPanel>
         </ScrollViewer>
 
@@ -470,14 +473,14 @@
         <GridSplitter Grid.Row="3" 
                      Height="4" 
                      HorizontalAlignment="Stretch"
-                     Background="{DynamicResource MaterialDesignDivider}"
+                     Background="{DynamicResource DsBorderBrush}"
                      ResizeBehavior="PreviousAndNext"/>
 
         <!-- Live Preview Panel -->
         <Border Grid.Row="4" 
-               BorderBrush="{DynamicResource MaterialDesignDivider}"
+               BorderBrush="{DynamicResource DsBorderBrush}"
                BorderThickness="0,1,0,0"
-               Background="{DynamicResource MaterialDesignCardBackground}">
+               Background="{DynamicResource DsSurfaceBrush}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -485,7 +488,7 @@
                 </Grid.RowDefinitions>
 
                 <Border Grid.Row="0" 
-                       Background="{DynamicResource MaterialDesignDivider}" 
+                       Background="{DynamicResource DsSurfaceSubtleBrush}" 
                        Padding="12,8">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
@@ -507,7 +510,8 @@
                                Style="{StaticResource MaterialDesignRaisedButton}"
                                Command="{Binding RefreshPreviewCommand}"
                                AutomationProperties.Name="Refresh preview"
-                               Height="28"
+                               MinHeight="{StaticResource DsControlHeightDense}"
+                               Height="32"
                                Padding="12,0">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Kind="Refresh" 
@@ -531,7 +535,7 @@
                          GridLinesVisibility="Horizontal"
                          HeadersVisibility="Column"
                          SelectionMode="Single"
-                         Background="{DynamicResource MaterialDesignPaper}"
+                         Background="{DynamicResource DsCanvasBrush}"
                          BorderThickness="0">
                     <DataGrid.Resources>
                         <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
@@ -590,7 +594,7 @@
 
                 <!-- Loading Indicator -->
                 <Grid Grid.Row="1" 
-                     Background="{DynamicResource MaterialDesignPaper}"
+                     Background="{DynamicResource DsCanvasBrush}"
                      Opacity="0.9">
                     <Grid.Style>
                         <Style TargetType="Grid">
@@ -615,14 +619,14 @@
                 </Grid>
 
                 <!-- Empty State -->
-                <TextBlock Grid.Row="1"
-                          Text="No monitored folders configured. Add folders in the 'Folders' tab."
-                          Opacity="0.6"
-                          FontStyle="Italic"
+                <controls:EmptyStateControl Grid.Row="1"
+                          IconKind="FolderOutline"
+                          Title="No monitored folders"
+                          Description="Add a folder in the Folders workspace before previewing matches."
                           HorizontalAlignment="Center"
                           VerticalAlignment="Center">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
+                    <controls:EmptyStateControl.Style>
+                        <Style TargetType="controls:EmptyStateControl">
                             <Setter Property="Visibility" Value="Collapsed"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding HasMonitoredFolders}" Value="False">
@@ -630,8 +634,8 @@
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                    </controls:EmptyStateControl.Style>
+                </controls:EmptyStateControl>
             </Grid>
         </Border>
     </Grid>

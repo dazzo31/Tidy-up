@@ -11,8 +11,8 @@
         MinHeight="450" MinWidth="600"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
-        Background="{DynamicResource MaterialDesignPaper}"
-        FontFamily="{materialDesign:MaterialDesignFont}"
+        Background="{DynamicResource DsCanvasBrush}"
+        FontFamily="{StaticResource DsFontFamily}"
         TextElement.Foreground="{DynamicResource MaterialDesignBody}"
         FocusManager.FocusedElement="{Binding ElementName=CancelButton}">
 
@@ -70,7 +70,7 @@
                                 <Border styles:ThemeBrush.Background="{Binding RiskBadgeBackground}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Center">
                                     <TextBlock Text="{Binding RiskBadgeText}"
                                                styles:ThemeBrush.Foreground="{Binding RiskBadgeForeground}"
-                                               FontSize="10" FontWeight="Bold"/>
+                                               FontSize="11" FontWeight="SemiBold"/>
                                 </Border>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>

@@ -6,6 +6,7 @@ using TidyUp.Tests.Helpers;
 
 namespace TidyUp.Tests.Unit.Services;
 
+#pragma warning disable CS0618 // Testing legacy adapter
 public class ImportExportServiceTests : IDisposable
 {
     private readonly ImportExportService _service;
@@ -345,3 +346,4 @@ public class ImportExportServiceTests : IDisposable
         _fileHelper.Dispose();
     }
 }
+#pragma warning restore CS0618

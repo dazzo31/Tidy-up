@@ -28,7 +28,7 @@ public partial class FirstRunViewModel : ObservableObject
     private int _currentStep = 1;
 
     [ObservableProperty]
-    private bool _createSampleRule = true;
+    private bool _createSampleRule;
 
     [ObservableProperty]
     private ObservableCollection<ConflictResolution> _availableConflictStrategies;
@@ -62,10 +62,12 @@ public partial class FirstRunViewModel : ObservableObject
         _enableNotifications = settings.ToastNotificationsEnabled;
     }
 
+    public const int MaxSteps = 3;
+
     [RelayCommand]
     private void Next()
     {
-        if (CurrentStep < 5)
+        if (CurrentStep < MaxSteps)
         {
             CurrentStep++;
         }

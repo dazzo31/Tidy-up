@@ -19,10 +19,10 @@ public class ResponsiveLayoutTests
     }
 
     [Fact]
-    public void Settings_CardsShareOneWidth_SoTheGridStaysEven()
+    public void Settings_CardsUseACompactAdaptiveWidth_SoTwoFitAtExpandedWidth()
     {
         var xaml = File.ReadAllText(AppSourceFiles.Find("Views/SettingsView.xaml"));
-        var cardCount = xaml.Split("<materialDesign:Card Width=\"520\"").Length - 1;
+        var cardCount = xaml.Split("<materialDesign:Card Width=\"420\" MinWidth=\"320\"").Length - 1;
 
         cardCount.Should().BeGreaterThanOrEqualTo(10, "every settings card should participate in the wrap layout");
     }

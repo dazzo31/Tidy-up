@@ -1,0 +1,53 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- Foundations are inert values only. No Style, ControlTemplate, or application control belongs here. -->
+
+    <!-- Type families -->
+    <FontFamily x:Key="DsFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="DsMonospaceFontFamily">Cascadia Mono, Consolas</FontFamily>
+
+    <!-- Type scale -->
+    <system:Double x:Key="DsFontSizeCaption">12</system:Double>
+    <system:Double x:Key="DsFontSizeBody">14</system:Double>
+    <system:Double x:Key="DsFontSizeLabel">14</system:Double>
+    <system:Double x:Key="DsFontSizeSection">16</system:Double>
+    <system:Double x:Key="DsFontSizeTitle">20</system:Double>
+    <system:Double x:Key="DsFontSizePage">24</system:Double>
+    <system:Double x:Key="DsFontSizeMetric">24</system:Double>
+
+    <!-- Four-point spacing scale -->
+    <system:Double x:Key="DsSpace0">0</system:Double>
+    <system:Double x:Key="DsSpace4">4</system:Double>
+    <system:Double x:Key="DsSpace8">8</system:Double>
+    <system:Double x:Key="DsSpace12">12</system:Double>
+    <system:Double x:Key="DsSpace16">16</system:Double>
+    <system:Double x:Key="DsSpace24">24</system:Double>
+    <system:Double x:Key="DsSpace32">32</system:Double>
+
+    <Thickness x:Key="DsInset4">4</Thickness>
+    <Thickness x:Key="DsInset8">8</Thickness>
+    <Thickness x:Key="DsInset12">12</Thickness>
+    <Thickness x:Key="DsInset16">16</Thickness>
+    <Thickness x:Key="DsInset24">24</Thickness>
+    <Thickness x:Key="DsPageInset">24</Thickness>
+
+    <!-- Geometry -->
+    <CornerRadius x:Key="DsRadiusSmall">4</CornerRadius>
+    <CornerRadius x:Key="DsRadiusMedium">6</CornerRadius>
+    <CornerRadius x:Key="DsRadiusLarge">8</CornerRadius>
+
+    <!-- Control metrics -->
+    <system:Double x:Key="DsControlHeightDense">32</system:Double>
+    <system:Double x:Key="DsControlHeightStandard">36</system:Double>
+    <system:Double x:Key="DsControlHeightComfortable">44</system:Double>
+    <system:Double x:Key="DsIconSizeSmall">16</system:Double>
+    <system:Double x:Key="DsIconSizeStandard">20</system:Double>
+    <system:Double x:Key="DsContentMaxWidth">1120</system:Double>
+
+    <!-- Responsive thresholds are based on the content host width, never the monitor width. -->
+    <system:Double x:Key="DsBreakpointNarrow">900</system:Double>
+    <system:Double x:Key="DsBreakpointCompact">1000</system:Double>
+    <system:Double x:Key="DsBreakpointExpanded">1200</system:Double>
+</ResourceDictionary>

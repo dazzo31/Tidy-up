@@ -13,8 +13,11 @@
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign3.Defaults.xaml" />
                 <!-- Centralized Windows 11 Design Tokens -->
                 <ResourceDictionary Source="Styles/Colors.xaml" />
+                <!-- Atomic design: foundations must load before atom styles. -->
+                <ResourceDictionary Source="Styles/DesignSystem/Foundations.xaml" />
                 <ResourceDictionary Source="Styles/Typography.xaml" />
                 <ResourceDictionary Source="Styles/AccessibilityStyles.xaml" />
+                <ResourceDictionary Source="Styles/DesignSystem/Atoms.xaml" />
                 <ResourceDictionary Source="Styles/Controls.xaml" />
             </ResourceDictionary.MergedDictionaries>
             
@@ -26,6 +29,7 @@
             <converters:StringToVisibilityConverter x:Key="StringToVisibilityConverter" />
             <converters:EnumToItemsSourceConverter x:Key="EnumToItemsSourceConverter" />
             <converters:ActionTypeConverter x:Key="ActionTypeConverter" />
+            <converters:ConflictResolutionDisplayConverter x:Key="ConflictResolutionDisplayConverter" />
             <converters:CountToVisibilityConverter x:Key="CountToVisibilityConverter" />
             
             <!-- System Tray Icon -->

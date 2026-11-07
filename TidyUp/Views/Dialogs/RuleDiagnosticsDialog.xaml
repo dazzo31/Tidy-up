@@ -13,15 +13,15 @@
         MinHeight="480" MinWidth="600"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
-        Background="{DynamicResource MaterialDesignPaper}"
-        FontFamily="{materialDesign:MaterialDesignFont}"
+        Background="{DynamicResource DsCanvasBrush}"
+        FontFamily="{StaticResource DsFontFamily}"
         TextElement.Foreground="{DynamicResource MaterialDesignBody}">
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
 
         <HierarchicalDataTemplate DataType="{x:Type diagnostics:ConditionEvaluationResult}" ItemsSource="{Binding Children}">
-            <Border Margin="0,4,0,4" Padding="10,8" CornerRadius="6" Background="{DynamicResource MaterialDesignToolBarBackground}">
+            <Border Margin="0,4,0,4" Padding="10,8" CornerRadius="6" Background="{DynamicResource DsSurfaceSubtleBrush}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -150,11 +150,11 @@
                 </StackPanel>
 
                 <!-- Row 2: Status / Match Banner -->
-                <materialDesign:Card Grid.Row="2" Grid.ColumnSpan="2" Margin="0,10,0,0" Padding="12,8"
-                                    UniformCornerRadius="4"
+                <Border Grid.Row="2" Grid.ColumnSpan="2" Margin="0,10,0,0" Padding="12,8"
+                                    CornerRadius="4"
                                     Visibility="{Binding HasDiagnostics, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <materialDesign:Card.Style>
-                        <Style TargetType="materialDesign:Card">
+                    <Border.Style>
+                        <Style TargetType="Border">
                             <Setter Property="Background" Value="{DynamicResource Win11SuccessBackgroundBrush}"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsMatch}" Value="False">
@@ -162,7 +162,7 @@
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </materialDesign:Card.Style>
+                    </Border.Style>
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Width="22" Height="22" VerticalAlignment="Center" Margin="0,0,8,0">
                             <materialDesign:PackIcon.Style>
@@ -191,7 +191,7 @@
                             </TextBlock.Style>
                         </TextBlock>
                     </StackPanel>
-                </materialDesign:Card>
+                </Border>
             </Grid>
         </materialDesign:Card>
 
@@ -210,7 +210,7 @@
         </GroupBox>
 
         <!-- 3: Footer Actions -->
-        <Border Grid.Row="3" Background="{DynamicResource MaterialDesignToolBarBackground}" Padding="16,10">
+        <Border Grid.Row="3" Background="{DynamicResource DsSurfaceBrush}" BorderBrush="{DynamicResource DsBorderBrush}" BorderThickness="0,1,0,0" Padding="16,10">
             <DockPanel LastChildFill="False">
                 <Button DockPanel.Dock="Right"
                         Content="Close"

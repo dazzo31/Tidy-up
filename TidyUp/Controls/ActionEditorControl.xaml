@@ -90,36 +90,35 @@
                                     </Grid.ColumnDefinitions>
 
                                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Order}" 
-                                                  FontSize="18" 
-                                                  FontWeight="Bold"
-                                                  Margin="0,0,12,0"/>
                                         <TextBlock Text="{Binding Converter={StaticResource ActionTypeConverter}}" FontWeight="SemiBold"/>
                                     </StackPanel>
 
                                     <!-- Action buttons -->
                                     <StackPanel Grid.Column="2" Orientation="Horizontal">
-                                        <Button Style="{StaticResource MaterialDesignIconButton}"
+                                        <Button Style="{StaticResource DsButton.Icon}"
                                                Command="{Binding DataContext.MoveActionUpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                CommandParameter="{Binding}"
                                                AutomationProperties.Name="Move action up"
                                                ToolTip="Move Up">
                                             <materialDesign:PackIcon Kind="ArrowUp"/>
                                         </Button>
-                                        <Button Style="{StaticResource MaterialDesignIconButton}"
+                                        <Button Style="{StaticResource DsButton.Icon}"
                                                Command="{Binding DataContext.MoveActionDownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                CommandParameter="{Binding}"
                                                AutomationProperties.Name="Move action down"
                                                ToolTip="Move Down">
                                             <materialDesign:PackIcon Kind="ArrowDown"/>
                                         </Button>
-                                        <Button Style="{StaticResource MaterialDesignIconButton}"
+                                        <Button Style="{StaticResource DsButton.Danger}"
                                                Command="{Binding DataContext.RemoveActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                CommandParameter="{Binding}"
                                                AutomationProperties.Name="Remove action"
                                                Foreground="{DynamicResource Win11ErrorBrush}"
                                                ToolTip="Remove Action">
-                                            <materialDesign:PackIcon Kind="TrashCanOutline"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="TrashCanOutline" Margin="0,0,4,0"/>
+                                                <TextBlock Text="Remove"/>
+                                            </StackPanel>
                                         </Button>
                                     </StackPanel>
                                 </Grid>
@@ -175,7 +174,9 @@
                                                 <ComboBox materialDesign:HintAssist.Hint="If file exists"
                                                          SelectedItem="{Binding ConflictResolution}"
                                                          ItemsSource="{Binding Source={x:Type enums:ConflictResolution}, Converter={StaticResource EnumToItemsSourceConverter}}"
-                                                         AutomationProperties.Name="Conflict resolution"/>
+                                                         AutomationProperties.Name="Conflict resolution">
+                                                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource ConflictResolutionDisplayConverter}}"/></DataTemplate></ComboBox.ItemTemplate>
+                                                </ComboBox>
                                             </StackPanel>
                                         </DataTemplate>
 
@@ -227,7 +228,9 @@
                                                 <ComboBox materialDesign:HintAssist.Hint="If file exists"
                                                          SelectedItem="{Binding ConflictResolution}"
                                                          ItemsSource="{Binding Source={x:Type enums:ConflictResolution}, Converter={StaticResource EnumToItemsSourceConverter}}"
-                                                         AutomationProperties.Name="Conflict resolution"/>
+                                                         AutomationProperties.Name="Conflict resolution">
+                                                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource ConflictResolutionDisplayConverter}}"/></DataTemplate></ComboBox.ItemTemplate>
+                                                </ComboBox>
                                             </StackPanel>
                                         </DataTemplate>
 
@@ -410,10 +413,11 @@
                     </Style.Triggers>
                 </Style>
             </Grid.Style>
-            <TextBlock Text="No actions defined. Click 'Add Action' to start."
-                      Opacity="0.6"
-                      HorizontalAlignment="Center"
-                      VerticalAlignment="Center"/>
+            <local:EmptyStateControl IconKind="PlayListAdd"
+                               Title="No actions yet"
+                               Description="Add an action to define what happens when a file matches."
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
         </Grid>
 
         <!-- Info -->

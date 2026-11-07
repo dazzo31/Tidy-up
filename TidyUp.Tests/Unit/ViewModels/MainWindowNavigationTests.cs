@@ -113,5 +113,18 @@ public class MainWindowNavigationTests : IDisposable
         _viewModel.CurrentView.Should().Be(NavigationView.Dashboard);
         _viewModel.IsFoldersActive.Should().BeFalse();
     }
+
+    [Fact]
+    public void NavigateToFolders_WhenSettingsAreDirtyAndUserRejectsDiscard_CancelsNavigation()
+    {
+        _viewModel.CurrentView = NavigationView.Settings;
+        _viewModel.SettingsViewModel.IsDirty = true;
+        _viewModel.ConfirmDiscardSettingsCallback = (message, caption) => false;
+
+        _viewModel.NavigateToFoldersCommand.Execute(null);
+
+        _viewModel.CurrentView.Should().Be(NavigationView.Settings);
+        _viewModel.SettingsViewModel.IsDirty.Should().BeTrue();
+    }
 }
 

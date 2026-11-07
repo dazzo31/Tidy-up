@@ -45,6 +45,59 @@ public class InputLabelGuardTests
         IsLabelled(XElement.Parse($"<ComboBox xmlns:m=\"{MaterialDesignNs}\" m:HintAssist.Hint=\"\"/>")).Should().BeFalse("an empty hint is no hint");
     }
 
+    [Fact]
+    public void EveryButton_HasAnAccessibleNameOrVisibleText()
+    {
+        var offenders = new List<string>();
+        foreach (var file in XamlFiles().Append(AppSourceFiles.Find("MainWindow.xaml")))
+        {
+            var doc = XDocument.Load(file, LoadOptions.SetLineInfo);
+            foreach (var element in doc.Descendants().Where(e => e.Name.LocalName is "Button" or "ToggleButton"))
+            {
+                var autoName = (string?)element.Attributes().FirstOrDefault(a => a.Name.LocalName == "AutomationProperties.Name");
+                var content = (string?)element.Attribute("Content");
+                var hasTextChild = element.Descendants().Any(d => d.Name.LocalName is "TextBlock" or "Run");
+
+                if (string.IsNullOrWhiteSpace(autoName) && string.IsNullOrWhiteSpace(content) && !hasTextChild)
+                {
+                    var line = ((System.Xml.IXmlLineInfo)element).LineNumber;
+                    offenders.Add($"{Path.GetFileName(file)}:{line}: <{element.Name.LocalName}> lacks automation name or text");
+                }
+            }
+        }
+
+        offenders.Should().BeEmpty("icon-only buttons must have AutomationProperties.Name");
+    }
+
+    [Fact]
+    public void EveryExplicitButtonSize_MeetsDenseTargetMinimumOf32Px()
+    {
+        var offenders = new List<string>();
+        foreach (var file in XamlFiles().Append(AppSourceFiles.Find("MainWindow.xaml")))
+        {
+            var doc = XDocument.Load(file, LoadOptions.SetLineInfo);
+            foreach (var element in doc.Descendants().Where(e => e.Name.LocalName is "Button" or "ToggleButton"))
+            {
+                var hAttr = (string?)element.Attribute("Height");
+                var wAttr = (string?)element.Attribute("Width");
+
+                if (double.TryParse(hAttr, out var h) && h < 32)
+                {
+                    var line = ((System.Xml.IXmlLineInfo)element).LineNumber;
+                    offenders.Add($"{Path.GetFileName(file)}:{line}: Height={h} < 32");
+                }
+
+                if (double.TryParse(wAttr, out var w) && w < 32)
+                {
+                    var line = ((System.Xml.IXmlLineInfo)element).LineNumber;
+                    offenders.Add($"{Path.GetFileName(file)}:{line}: Width={w} < 32");
+                }
+            }
+        }
+
+        offenders.Should().BeEmpty("button dimensions must meet desktop target size of at least 32 px");
+    }
+
     private static bool IsLabelled(XElement element) =>
         element.Attributes().Any(a =>
             (a.Name.LocalName is "HintAssist.Hint" or "AutomationProperties.Name") && !string.IsNullOrWhiteSpace(a.Value));

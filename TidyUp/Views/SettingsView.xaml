@@ -23,10 +23,10 @@
         <!-- 0: Header and Save / Status Bar -->
         <controls:PageHeader Grid.Row="0" Margin="0,0,0,12"
                              Title="Settings"
-                             Subtitle="Configure operational behaviors, safety safeguards, engine throughput, retention, and maintenance.">
+                             Subtitle="Choose how TidyUp looks, protects files, stores activity, and handles advanced options.">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="{Binding StatusMessage}"
-                           Foreground="{DynamicResource PrimaryHueMidBrush}"
+                           Foreground="{DynamicResource DsAccentBrush}"
                            FontWeight="SemiBold"
                            FontSize="12"
                            VerticalAlignment="Center"
@@ -35,8 +35,14 @@
 
                 <Button Content="Save Settings"
                         Command="{Binding SaveSettingsCommand}"
-                        Style="{StaticResource MaterialDesignRaisedButton}"
+                        Style="{StaticResource DsButton.Primary}"
                         Height="32" Padding="14,0"/>
+                <Button Content="Discard"
+                        Command="{Binding DiscardChangesCommand}"
+                        Style="{StaticResource DsButton.Secondary}"
+                        Margin="8,0,0,0"
+                        Visibility="{Binding IsDirty, Converter={StaticResource BooleanToVisibilityConverter}}"
+                        AutomationProperties.Name="Discard unsaved settings"/>
             </StackPanel>
         </controls:PageHeader>
 
@@ -57,7 +63,7 @@
                              Style="{StaticResource MaterialDesignChoiceChipRadioButton}"
                              Margin="4,2"/>
 
-                <RadioButton Content="Performance &amp; Engine"
+                <RadioButton Content="Advanced"
                              IsChecked="{Binding IsPerformanceActive, Mode=OneWay}"
                              Command="{Binding SelectCategoryCommand}"
                              CommandParameter="{x:Static viewmodels:SettingsViewModel+SettingsCategory.Performance}"
@@ -82,12 +88,12 @@
 
         <!-- 2: Categorized Settings Content Panels -->
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <!-- Cards have a fixed width so they reflow: 1 column when narrow, 2-3 across when wide. -->
-            <WrapPanel Orientation="Horizontal">
+            <!-- Cards reflow: one readable column on compact widths, two only when they fit. -->
+            <WrapPanel Orientation="Horizontal" MaxWidth="900" HorizontalAlignment="Left">
 
                 <!-- SECTION 1: GENERAL -->
                 <WrapPanel Visibility="{Binding IsGeneralActive, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <materialDesign:Card Width="520" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
+                    <materialDesign:Card Width="420" MinWidth="320" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
                         <StackPanel>
                             <TextBlock Text="Appearance &amp; Theme" FontWeight="Bold" FontSize="14" Margin="0,0,0,4"/>
                             <TextBlock Text="Customize the application visual palette between modern Windows light and dark surfaces." FontSize="11" Opacity="0.7" Margin="0,0,0,12"/>
@@ -100,7 +106,7 @@
                         </StackPanel>
                     </materialDesign:Card>
 
-                    <materialDesign:Card Width="520" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
+                    <materialDesign:Card Width="420" MinWidth="320" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
                         <StackPanel>
                             <TextBlock Text="Setup Wizard" FontWeight="Bold" FontSize="14" Margin="0,0,0,4"/>
                             <TextBlock Text="Revisit the welcome tour to choose tray and notification defaults and optionally add a sample rule." FontSize="11" Opacity="0.7" Margin="0,0,0,12"/>
@@ -112,7 +118,7 @@
                         </StackPanel>
                     </materialDesign:Card>
 
-                    <materialDesign:Card Width="520" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
+                    <materialDesign:Card Width="420" MinWidth="320" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
                         <StackPanel>
                             <TextBlock Text="Application Lifecycle &amp; System Tray" FontWeight="Bold" FontSize="14" Margin="0,0,0,4"/>
                             <TextBlock Text="Control how TidyUp behaves during window minimization and background execution." FontSize="11" Opacity="0.7" Margin="0,0,0,12"/>
@@ -120,21 +126,21 @@
                             <CheckBox IsChecked="{Binding Settings.SystemTrayEnabled}"
                                       Content="Enable System Tray Notification Icon"
                                       Margin="0,0,0,4"/>
-                            <TextBlock Text="Keeps TidyUp accessible in the notification tray even when windows are closed." FontSize="10" Opacity="0.6" Margin="28,0,0,10"/>
+                            <TextBlock Text="Keeps TidyUp accessible in the notification tray even when windows are closed." FontSize="12" Opacity="0.6" Margin="28,0,0,10"/>
 
                             <CheckBox IsChecked="{Binding Settings.MinimizeToTray}"
                                       Content="Minimize to System Tray instead of Windows Taskbar"
                                       Margin="0,0,0,4"/>
-                            <TextBlock Text="Reduces taskbar clutter during continuous background folder observation." FontSize="10" Opacity="0.6" Margin="28,0,0,10"/>
+                            <TextBlock Text="Reduces taskbar clutter during continuous background folder observation." FontSize="12" Opacity="0.6" Margin="28,0,0,10"/>
 
                             <CheckBox IsChecked="{Binding Settings.QuietMode}"
                                       Content="Run in Quiet Mode"
                                       Margin="0,0,0,4"/>
-                            <TextBlock Text="Suppresses non-essential notification dialogs during background automated organization." FontSize="10" Opacity="0.6" Margin="28,0,0,4"/>
+                            <TextBlock Text="Suppresses non-essential notification dialogs during background automated organization." FontSize="12" Opacity="0.6" Margin="28,0,0,4"/>
                         </StackPanel>
                     </materialDesign:Card>
 
-                    <materialDesign:Card Width="520" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
+                    <materialDesign:Card Width="420" MinWidth="320" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
                         <StackPanel>
                             <TextBlock Text="Windows Toast Notifications" FontWeight="Bold" FontSize="14" Margin="0,0,0,4"/>
                             <TextBlock Text="Deliver real-time alerts when operations succeed or require intervention." FontSize="11" Opacity="0.7" Margin="0,0,0,12"/>
@@ -156,7 +162,7 @@
 
                 <!-- SECTION 2: SAFETY & SAFEGUARDS -->
                 <WrapPanel Visibility="{Binding IsSafetyActive, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <materialDesign:Card Width="520" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
+                    <materialDesign:Card Width="420" MinWidth="320" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
                         <StackPanel>
                             <TextBlock Text="Default Conflict Resolution Policy" FontWeight="Bold" FontSize="14" Margin="0,0,0,4"/>
                             <TextBlock Text="Determines what happens when a moved or copied file shares the same name as an existing destination file." FontSize="11" Opacity="0.7" Margin="0,0,0,12"/>
@@ -169,14 +175,14 @@
                             <Border Background="{DynamicResource Win11WarningBackgroundBrush}" CornerRadius="4" Padding="10,6" Margin="0,6,0,4">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="ShieldAlertOutline" Foreground="{DynamicResource Win11WarningBrush}" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <TextBlock Text="Safety Note: Selecting 'Overwrite' will permanently replace destination files. 'RenameNew' preserves all existing data safely."
+                                    <TextBlock Text="Safety note: Overwrite replaces a destination file. Keep both files preserves the existing file."
                                                Foreground="{DynamicResource Win11WarningBrush}" FontSize="11" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
                     </materialDesign:Card>
 
-                    <materialDesign:Card Width="520" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
+                    <materialDesign:Card Width="420" MinWidth="320" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
                         <StackPanel>
                             <TextBlock Text="Recycle Bin Deletion Safeguard" FontWeight="Bold" FontSize="14" Margin="0,0,0,4"/>
                             <TextBlock Text="Protect against accidental permanent data loss by routing deleted files through the Windows Recycle Bin." FontSize="11" Opacity="0.7" Margin="0,0,0,12"/>
@@ -184,72 +190,63 @@
                             <CheckBox IsChecked="{Binding Settings.UseRecycleBinByDefault}"
                                       Content="Always use Windows Recycle Bin for deletions by default"
                                       Margin="0,0,4,0"/>
-                            <TextBlock Text="Recommended: Files can be recovered from the Windows Recycle Bin if deleted accidentally." FontSize="10" Opacity="0.6" Margin="28,2,0,12"/>
+                            <TextBlock Text="Recommended: Files can be recovered from the Windows Recycle Bin if deleted accidentally." FontSize="12" Opacity="0.6" Margin="28,2,0,12"/>
 
                             <CheckBox IsChecked="{Binding Settings.RequireDestructiveConfirmations}"
                                       Content="Require explicit confirmation before applying high-risk operations"
                                       Margin="0,0,4,0"/>
-                            <TextBlock Text="Displays the Safeguard Risk Modal when deleting files or moving more than 50 files in a single batch." FontSize="10" Opacity="0.6" Margin="28,2,0,0"/>
+                            <TextBlock Text="Displays the Safeguard Risk Modal when deleting files or moving more than 50 files in a single batch." FontSize="12" Opacity="0.6" Margin="28,2,0,0"/>
                         </StackPanel>
                     </materialDesign:Card>
                 </WrapPanel>
 
                 <!-- SECTION 3: PERFORMANCE & ENGINE -->
                 <WrapPanel Visibility="{Binding IsPerformanceActive, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <materialDesign:Card Width="520" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
+                    <materialDesign:Card Width="420" MinWidth="320" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
                         <StackPanel>
                             <TextBlock Text="Throughput &amp; Worker Concurrency" FontWeight="Bold" FontSize="14" Margin="0,0,0,4"/>
                             <TextBlock Text="Tune execution pipeline thread pool limits and file scanning batch sizes." FontSize="11" Opacity="0.7" Margin="0,0,0,12"/>
 
                             <TextBlock Text="Worker Concurrency: 1 (Serial)" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,2"/>
                             <TextBox Text="{Binding Settings.MaxConcurrentOperations, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Max concurrent worker operations" IsReadOnly="True" IsEnabled="False" Width="160" HorizontalAlignment="Left" Margin="0,0,0,4"/>
-                            <TextBlock Text="Batch execution is strictly serial to guarantee two-phase journaling integrity, safe rollback barriers, and collision-free execution without race conditions (ADR-01). Multi-worker parallel processing is deferred to a future major release." FontSize="10" Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                            <TextBlock Text="Changes run one at a time to keep file operations predictable and recoverable." FontSize="12" Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
                             <TextBlock Text="Scan Batch Pagination Size" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,2"/>
                             <TextBox Text="{Binding Settings.ScanBatchSize, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Scan batch pagination size" Width="160" HorizontalAlignment="Left" Margin="0,0,0,4"/>
-                            <TextBlock Text="Max records processed per pagination chunk during disk discovery. Default: 500." FontSize="10" Opacity="0.6" Margin="0,0,0,0"/>
+                            <TextBlock Text="Max records processed per pagination chunk during disk discovery. Default: 500." FontSize="12" Opacity="0.6" Margin="0,0,0,0"/>
                         </StackPanel>
                     </materialDesign:Card>
 
-                    <materialDesign:Card Width="520" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
+                    <materialDesign:Card Width="420" MinWidth="320" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
                         <StackPanel>
                             <TextBlock Text="Watcher Throttling &amp; File Lock Handlers" FontWeight="Bold" FontSize="14" Margin="0,0,0,4"/>
                             <TextBlock Text="Stabilize file detection during downloads, stream writes, or network share latency." FontSize="11" Opacity="0.7" Margin="0,0,0,12"/>
 
                             <TextBlock Text="File Event Debounce Delay (ms)" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,2"/>
                             <TextBox Text="{Binding Settings.DebounceDelayMs, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="File event debounce delay in milliseconds" Width="160" HorizontalAlignment="Left" Margin="0,0,0,4"/>
-                            <TextBlock Text="Throttles rapid multi-write events from applications. Default: 500ms." FontSize="10" Opacity="0.6" Margin="0,0,0,12"/>
-
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
-                                <TextBlock Text="Network Share Polling Interval (seconds)" FontSize="12" FontWeight="SemiBold"/>
-                                <Border Background="{DynamicResource Win11WarningBackgroundBrush}" CornerRadius="3" Padding="4,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="[Integration Pending]" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource Win11WarningBrush}"/>
-                                </Border>
-                            </StackPanel>
-                            <TextBox Text="{Binding Settings.NetworkFolderPollingIntervalSeconds, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Network share polling interval in seconds" IsReadOnly="True" IsEnabled="False" Width="160" HorizontalAlignment="Left" Margin="0,0,0,4"/>
-                            <TextBlock Text="Network share polling is pending integration in a future release. Local filesystem watchers are active." FontSize="10" Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                            <TextBlock Text="Throttles rapid multi-write events from applications. Default: 500ms." FontSize="12" Opacity="0.6" Margin="0,0,0,12"/>
 
                             <TextBlock Text="Locked File Max Retries" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,2"/>
                             <TextBox Text="{Binding Settings.FileLockRetryCount, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Locked file max retries" Width="160" HorizontalAlignment="Left" Margin="0,0,0,4"/>
-                            <TextBlock Text="Attempts to re-open files currently locked by other apps. Default: 3." FontSize="10" Opacity="0.6" Margin="0,0,0,12"/>
+                            <TextBlock Text="Attempts to re-open files currently locked by other apps. Default: 3." FontSize="12" Opacity="0.6" Margin="0,0,0,12"/>
 
                             <TextBlock Text="Locked File Retry Delay (ms)" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,2"/>
                             <TextBox Text="{Binding Settings.FileLockRetryDelayMs, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Locked file retry delay in milliseconds" Width="160" HorizontalAlignment="Left" Margin="0,0,0,4"/>
-                            <TextBlock Text="Time between lock polling attempts. Default: 1000ms." FontSize="10" Opacity="0.6" Margin="0,0,0,0"/>
+                            <TextBlock Text="Time between lock polling attempts. Default: 1000ms." FontSize="12" Opacity="0.6" Margin="0,0,0,0"/>
                         </StackPanel>
                     </materialDesign:Card>
                 </WrapPanel>
 
                 <!-- SECTION 4: STORAGE & LOGS -->
                 <WrapPanel Visibility="{Binding IsStorageLogsActive, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <materialDesign:Card Width="520" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
+                    <materialDesign:Card Width="420" MinWidth="320" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
                         <StackPanel>
                             <TextBlock Text="Journal &amp; Log Retention" FontWeight="Bold" FontSize="14" Margin="0,0,0,4"/>
                             <TextBlock Text="Prune historical execution journals and diagnostic logs to conserve disk capacity." FontSize="11" Opacity="0.7" Margin="0,0,0,12"/>
 
                             <TextBlock Text="Audit Retention Period (days)" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,2"/>
                             <TextBox Text="{Binding Settings.LogRetentionDays, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Audit retention period in days" Width="160" HorizontalAlignment="Left" Margin="0,0,0,4"/>
-                            <TextBlock Text="Journal entries older than this will be pruned. Default: 30 days." FontSize="10" Opacity="0.6" Margin="0,0,0,12"/>
+                            <TextBlock Text="Journal entries older than this will be pruned. Default: 30 days." FontSize="12" Opacity="0.6" Margin="0,0,0,12"/>
 
                             <CheckBox IsChecked="{Binding Settings.AutoCleanupLogs}"
                                       Content="Automatically prune expired logs on application launch"
@@ -257,7 +254,7 @@
                         </StackPanel>
                     </materialDesign:Card>
 
-                    <materialDesign:Card Width="520" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
+                    <materialDesign:Card Width="420" MinWidth="320" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
                         <StackPanel>
                             <TextBlock Text="Database Backup &amp; Recovery" FontWeight="Bold" FontSize="14" Margin="0,0,0,4"/>
                             <TextBlock Text="Manage SQLite database snapshots to protect rules, journals, and configuration." FontSize="11" Opacity="0.7" Margin="0,0,0,12"/>
@@ -275,23 +272,23 @@
                                 <Button Grid.Column="1" Content="Browse..."
                                         Command="{Binding BrowseBackupDirectoryCommand}"
                                         Style="{StaticResource MaterialDesignOutlinedButton}"
-                                        Height="30" Padding="12,0"
+                                        MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="12,0"
                                         AutomationProperties.Name="Browse backup storage directory"/>
                             </Grid>
                             <TextBlock Text="Leave blank to use default application backup directory (%APPDATA%\TidyUp\Backups)."
-                                       FontSize="10" Opacity="0.6" Margin="0,0,0,8"/>
+                                       FontSize="12" Opacity="0.6" Margin="0,0,0,8"/>
 
                             <Button Content="Create Database Backup Now"
                                     Command="{Binding BackupDatabaseCommand}"
                                     Style="{StaticResource MaterialDesignOutlinedButton}"
-                                    HorizontalAlignment="Left" Height="30" Padding="12,0"/>
+                                    HorizontalAlignment="Left" MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="12,0"/>
                         </StackPanel>
                     </materialDesign:Card>
                 </WrapPanel>
 
                 <!-- SECTION 5: ADVANCED & MAINTENANCE -->
                 <WrapPanel Visibility="{Binding IsAdvancedActive, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <materialDesign:Card Width="520" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
+                    <materialDesign:Card Width="420" MinWidth="320" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
                         <StackPanel>
                             <TextBlock Text="Diagnostic Telemetry" FontWeight="Bold" FontSize="14" Margin="0,0,0,4"/>
                             <TextBlock Text="Enable verbose logging for troubleshooting rule evaluation and monitor events." FontSize="11" Opacity="0.7" Margin="0,0,0,12"/>
@@ -299,11 +296,11 @@
                             <CheckBox IsChecked="{Binding Settings.DebugLoggingEnabled}"
                                       Content="Enable Verbose Debug Telemetry Logging"
                                       Margin="0,0,0,4"/>
-                            <TextBlock Text="Warning: Detailed debug telemetry increases log disk write frequency. Use only for diagnosing issues." FontSize="10" Foreground="{DynamicResource Win11ErrorBrush}" Margin="28,0,0,0"/>
+                            <TextBlock Text="Warning: Detailed debug telemetry increases log disk write frequency. Use only for diagnosing issues." FontSize="12" Foreground="{DynamicResource Win11ErrorBrush}" Margin="28,0,0,0"/>
                         </StackPanel>
                     </materialDesign:Card>
 
-                    <materialDesign:Card Width="520" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
+                    <materialDesign:Card Width="420" MinWidth="320" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
                         <StackPanel>
                             <TextBlock Text="SQLite Database Optimization (VACUUM)" FontWeight="Bold" FontSize="14" Margin="0,0,0,4"/>
                             <TextBlock Text="Defragments database file storage, reclaims deleted record pages, and reorganizes database indices." FontSize="11" Opacity="0.7" Margin="0,0,0,12"/>
@@ -311,11 +308,11 @@
                             <Button Content="Optimize Database Storage (VACUUM)"
                                     Command="{Binding VacuumDatabaseCommand}"
                                     Style="{StaticResource MaterialDesignOutlinedButton}"
-                                    HorizontalAlignment="Left" Height="30" Padding="12,0"/>
+                                    HorizontalAlignment="Left" MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="12,0"/>
                         </StackPanel>
                     </materialDesign:Card>
 
-                    <materialDesign:Card Width="520" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
+                    <materialDesign:Card Width="420" MinWidth="320" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
                         <StackPanel>
                             <TextBlock Text="Configuration Reset" FontWeight="Bold" FontSize="14" Margin="0,0,0,4"/>
                             <TextBlock Text="Revert all application settings back to original factory defaults. Existing rules and folders are not modified." FontSize="11" Opacity="0.7" Margin="0,0,0,12"/>
@@ -325,12 +322,12 @@
                                     Style="{StaticResource MaterialDesignOutlinedButton}"
                                     Foreground="{DynamicResource Win11ErrorBrush}"
                                     BorderBrush="{DynamicResource Win11ErrorBrush}"
-                                    HorizontalAlignment="Left" Height="30" Padding="12,0"/>
+                                    HorizontalAlignment="Left" MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="12,0"/>
                         </StackPanel>
                     </materialDesign:Card>
 
                     <!-- About -->
-                    <materialDesign:Card Width="520" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
+                    <materialDesign:Card Width="420" MinWidth="320" Margin="0,0,16,16" Padding="16" UniformCornerRadius="6">
                         <StackPanel>
                             <TextBlock Text="About TidyUp" FontWeight="Bold" FontSize="14" Margin="0,0,0,4"/>
                             <TextBlock Text="Rule-based file organisation for Windows, built around data safety and reversibility." FontSize="11" Opacity="0.7" Margin="0,0,0,12"/>
@@ -343,32 +340,32 @@
                                         <Run Text="Version"/>
                                         <Run Text="{Binding VersionText, Mode=OneWay}"/>
                                     </TextBlock>
-                                    <TextBlock Text="Released under the MIT licence" FontSize="10" Opacity="0.6"/>
+                                    <TextBlock Text="Released under the MIT licence" FontSize="12" Opacity="0.6"/>
                                 </StackPanel>
                             </StackPanel>
 
-                            <TextBlock Text="{Binding RuntimeText}" FontSize="10" Opacity="0.6" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                            <TextBlock Text="{Binding RuntimeText}" FontSize="12" Opacity="0.6" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
                             <WrapPanel Orientation="Horizontal">
                                 <Button Content="Release notes"
                                         Command="{Binding OpenReleasesCommand}"
                                         Style="{StaticResource MaterialDesignOutlinedButton}"
-                                        Height="30" Padding="12,0" Margin="0,0,8,8"
+                                        MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="12,0" Margin="0,0,8,8"
                                         AutomationProperties.Name="Open release notes"/>
                                 <Button Content="Source code"
                                         Command="{Binding OpenRepositoryCommand}"
                                         Style="{StaticResource MaterialDesignOutlinedButton}"
-                                        Height="30" Padding="12,0" Margin="0,0,8,8"
+                                        MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="12,0" Margin="0,0,8,8"
                                         AutomationProperties.Name="Open source repository"/>
                                 <Button Content="Licence"
                                         Command="{Binding OpenLicenseCommand}"
                                         Style="{StaticResource MaterialDesignOutlinedButton}"
-                                        Height="30" Padding="12,0" Margin="0,0,8,8"
+                                        MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="12,0" Margin="0,0,8,8"
                                         AutomationProperties.Name="Open licence"/>
                                 <Button Content="Copy diagnostics"
                                         Command="{Binding CopyDiagnosticsCommand}"
                                         Style="{StaticResource MaterialDesignOutlinedButton}"
-                                        Height="30" Padding="12,0" Margin="0,0,0,8"
+                                        MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="12,0" Margin="0,0,0,8"
                                         ToolTip="Copies version, runtime and data paths for a bug report"
                                         AutomationProperties.Name="Copy diagnostics"/>
                             </WrapPanel>

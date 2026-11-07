@@ -35,7 +35,6 @@ public record RuleSortOption(RuleSortType Type, string DisplayName)
 public partial class MainWindowViewModel : ObservableObject
 {
     private readonly IRuleRepository _ruleRepository;
-    private readonly IImportExportService _importExportService;
     private readonly IRuleSerializationService _ruleSerializationService;
     private readonly IServiceProvider _serviceProvider;
     private readonly IRuleSummaryGenerator _ruleSummaryGenerator;
@@ -224,32 +223,42 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (CurrentEditorMode == mode) return;
 
-        if (mode == RuleEditorMode.AdvancedTabs)
+        // Copying between the two editor projections updates observable collections and properties.
+        // That is synchronization, not an edit made by the user, so it must not dirty the draft.
+        _isSynchronizing = true;
+        try
         {
-            if (SelectedRule != null)
+            if (mode == RuleEditorMode.AdvancedTabs)
             {
-                WizardViewModel.SyncToRule(SelectedRule);
-                ConditionEditor.RootCondition = SelectedRule.Conditions ?? new Models.Domain.ConditionGroup { Operator = Models.Enums.LogicOperator.And };
-                ActionEditor.Actions.Clear();
-                foreach (var action in SelectedRule.Actions.OrderBy(a => a.Order))
+                if (SelectedRule != null)
                 {
-                    ActionEditor.Actions.Add(action);
+                    WizardViewModel.SyncToRule(SelectedRule);
+                    ConditionEditor.RootCondition = SelectedRule.Conditions ?? new Models.Domain.ConditionGroup { Operator = Models.Enums.LogicOperator.And };
+                    ActionEditor.Actions.Clear();
+                    foreach (var action in SelectedRule.Actions.OrderBy(a => a.Order))
+                    {
+                        ActionEditor.Actions.Add(action);
+                    }
+                    ConditionEditor.SetMonitoredFolders(SelectedRule.MonitoredFolders.ToList());
                 }
-                ConditionEditor.SetMonitoredFolders(SelectedRule.MonitoredFolders.ToList());
+            }
+            else if (mode == RuleEditorMode.GuidedWorkflow)
+            {
+                if (SelectedRule != null)
+                {
+                    SelectedRule.Conditions = ConditionEditor.RootCondition;
+                    SelectedRule.Actions.Clear();
+                    foreach (var action in ActionEditor.Actions)
+                    {
+                        SelectedRule.Actions.Add(action);
+                    }
+                    WizardViewModel.LoadFromRule(SelectedRule);
+                }
             }
         }
-        else if (mode == RuleEditorMode.GuidedWorkflow)
+        finally
         {
-            if (SelectedRule != null)
-            {
-                SelectedRule.Conditions = ConditionEditor.RootCondition;
-                SelectedRule.Actions.Clear();
-                foreach (var action in ActionEditor.Actions)
-                {
-                    SelectedRule.Actions.Add(action);
-                }
-                WizardViewModel.LoadFromRule(SelectedRule);
-            }
+            _isSynchronizing = false;
         }
 
         CurrentEditorMode = mode;
@@ -288,6 +297,10 @@ public partial class MainWindowViewModel : ObservableObject
                 {
                     IsRuleDirty = false;
                     PreviewViewModel?.ClearPlan();
+                    if (PreviewViewModel != null)
+                    {
+                        PreviewViewModel.CurrentRule = value;
+                    }
                     // Unsubscribe from old rule
                     if (oldRule != null)
                     {
@@ -362,6 +375,12 @@ public partial class MainWindowViewModel : ObservableObject
     public Func<string, string, bool>? ConfirmDiscardRuleCallback { get; set; }
 
     /// <summary>
+    /// Optional host seam for the settings-discard prompt.  Tests provide this callback;
+    /// production uses the standard Windows confirmation dialog.
+    /// </summary>
+    public Func<string, string, bool>? ConfirmDiscardSettingsCallback { get; set; }
+
+    /// <summary>
     /// Prompts user to confirm discarding unsaved rule modifications before navigation or rule switching.
     /// </summary>
     public bool ConfirmDiscardRuleEdits()
@@ -381,6 +400,29 @@ public partial class MainWindowViewModel : ObservableObject
         {
             DiscardActiveEdits();
         }
+
+        return proceed;
+    }
+
+    /// <summary>
+    /// Prevents navigation away from Settings from silently losing edits.  The editor keeps
+    /// its own saved snapshot, so a confirmed discard restores that snapshot before leaving.
+    /// </summary>
+    public bool ConfirmDiscardSettingsEdits()
+    {
+        if (CurrentView != NavigationView.Settings || !SettingsViewModel.IsDirty)
+            return true;
+
+        bool proceed = ConfirmDiscardSettingsCallback != null
+            ? ConfirmDiscardSettingsCallback("You have unsaved settings changes. Discard them?", "Discard Unsaved Settings")
+            : MessageBox.Show(
+                "You have unsaved settings changes. Discard them?",
+                "Discard Unsaved Settings",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question) == MessageBoxResult.Yes;
+
+        if (proceed)
+            SettingsViewModel.DiscardChangesCommand.Execute(null);
 
         return proceed;
     }
@@ -490,9 +532,10 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly TidyUp.Services.Monitoring.IMonitoringCoordinator? _monitoringCoordinator;
     private string _activeAlertSummary = string.Empty;
 
+    [ActivatorUtilitiesConstructor]
     public MainWindowViewModel(
         IRuleRepository ruleRepository,
-        IImportExportService importExportService,
+        IRuleSerializationService ruleSerializationService,
         IServiceProvider serviceProvider,
         IApplicationStateManager? stateManager = null,
         IWatcherHealthMonitor? healthMonitor = null,
@@ -500,11 +543,9 @@ public partial class MainWindowViewModel : ObservableObject
         IRuleValidator? ruleValidator = null,
         IFolderPathNormalizer? pathNormalizer = null,
         IMonitoredFolderCatalog? folderCatalog = null,
-        IRuleSerializationService? ruleSerializationService = null,
         TidyUp.Services.Monitoring.IMonitoringCoordinator? monitoringCoordinator = null)
     {
         _ruleRepository = ruleRepository;
-        _importExportService = importExportService;
         _serviceProvider = serviceProvider;
         _ruleSerializationService = ruleSerializationService
             ?? (IRuleSerializationService?)serviceProvider.GetService(typeof(IRuleSerializationService))
@@ -556,6 +597,7 @@ public partial class MainWindowViewModel : ObservableObject
         DashboardViewModel = (DashboardViewModel)serviceProvider.GetService(typeof(DashboardViewModel))!;
         SettingsViewModel = (SettingsViewModel)serviceProvider.GetService(typeof(SettingsViewModel))!;
         LogsViewModel = (LogsViewModel)serviceProvider.GetService(typeof(LogsViewModel))!;
+        LogsViewModel.RetentionDaysProvider = () => SettingsViewModel.Settings.LogRetentionDays;
         HistoryViewModel = (HistoryViewModel)serviceProvider.GetService(typeof(HistoryViewModel))!;
 
         var executionPlanGen = (IExecutionPlanGenerator?)serviceProvider.GetService(typeof(IExecutionPlanGenerator))
@@ -585,6 +627,12 @@ public partial class MainWindowViewModel : ObservableObject
             {
                 MarkRuleDirty();
             }
+
+            if (e.PropertyName is nameof(RuleWizardViewModel.CurrentStage)
+                or nameof(RuleWizardViewModel.IsReviewStage))
+            {
+                SaveRuleCommand.NotifyCanExecuteChanged();
+            }
         };
 
         WizardViewModel.MonitoredFolders.CollectionChanged += (s, e) => MarkRuleDirty();
@@ -605,6 +653,18 @@ public partial class MainWindowViewModel : ObservableObject
             }
         };
 
+        FoldersViewModel.RequestCreateRuleForFolderCallback = folderPath =>
+        {
+            CreateNewRule();
+            if (SelectedRule == null || !string.Equals(SelectedRule.Name, "New Rule", StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            WizardViewModel.AddFolder(folderPath);
+            StatusMessage = $"Creating a rule for '{folderPath}'";
+        };
+
         PreviewViewModel = (PreviewViewModel?)serviceProvider.GetService(typeof(PreviewViewModel))
             ?? new PreviewViewModel(
                 executionPlanGen,
@@ -615,6 +675,7 @@ public partial class MainWindowViewModel : ObservableObject
                 (IExplainableDecisionEngine?)serviceProvider.GetService(typeof(IExplainableDecisionEngine)) ?? new ExplainableDecisionEngine());
 
         PreviewViewModel.EnablePreFlightValidation = true;
+        PreviewViewModel.AvailableRules = Rules;
 
         DashboardViewModel.RequestNavigate += view =>
         {
@@ -623,6 +684,35 @@ public partial class MainWindowViewModel : ObservableObject
             StatusMessage = view.ToString();
         };
     }
+
+#pragma warning disable CS0618 // Backward-compatible constructor accepting legacy IImportExportService
+    [Obsolete("Use constructor accepting IRuleSerializationService instead.")]
+    public MainWindowViewModel(
+        IRuleRepository ruleRepository,
+        IImportExportService importExportService,
+        IServiceProvider serviceProvider,
+        IApplicationStateManager? stateManager = null,
+        IWatcherHealthMonitor? healthMonitor = null,
+        IRuleSummaryGenerator? ruleSummaryGenerator = null,
+        IRuleValidator? ruleValidator = null,
+        IFolderPathNormalizer? pathNormalizer = null,
+        IMonitoredFolderCatalog? folderCatalog = null,
+        IRuleSerializationService? ruleSerializationService = null,
+        TidyUp.Services.Monitoring.IMonitoringCoordinator? monitoringCoordinator = null)
+        : this(
+            ruleRepository,
+            ruleSerializationService ?? (IRuleSerializationService?)serviceProvider.GetService(typeof(IRuleSerializationService)) ?? new RuleSerializationService(),
+            serviceProvider,
+            stateManager,
+            healthMonitor,
+            ruleSummaryGenerator,
+            ruleValidator,
+            pathNormalizer,
+            folderCatalog,
+            monitoringCoordinator)
+    {
+    }
+#pragma warning restore CS0618
 
     private void OnStateChanged(object? sender, StateChangedEventArgs e)
     {
@@ -727,14 +817,14 @@ public partial class MainWindowViewModel : ObservableObject
 
     public string StateBadgeText => StateManager.CurrentState switch
     {
-        ApplicationLifecycleState.Idle => "IDLE",
-        ApplicationLifecycleState.ConfiguringRule => "CONFIGURING",
-        ApplicationLifecycleState.Simulating => "SIMULATING",
-        ApplicationLifecycleState.PreviewReady => "PREVIEW READY",
-        ApplicationLifecycleState.ExecutingBatch => "EXECUTING",
-        ApplicationLifecycleState.MonitoringRunning => AlertCount > 0 ? "MONITORING (DEGRADED)" : "MONITORING ACTIVE",
-        ApplicationLifecycleState.MonitoringPaused => "MONITORING PAUSED",
-        _ => StateManager.CurrentState.ToString().ToUpperInvariant()
+        ApplicationLifecycleState.Idle => "Idle",
+        ApplicationLifecycleState.ConfiguringRule => "Configuring",
+        ApplicationLifecycleState.Simulating => "Simulating",
+        ApplicationLifecycleState.PreviewReady => "Preview ready",
+        ApplicationLifecycleState.ExecutingBatch => "Executing",
+        ApplicationLifecycleState.MonitoringRunning => AlertCount > 0 ? "Monitoring (degraded)" : "Monitoring active",
+        ApplicationLifecycleState.MonitoringPaused => "Monitoring paused",
+        _ => StateManager.CurrentState.ToString()
     };
 
     public string StateBadgeBackground => StateManager.CurrentState switch
@@ -932,6 +1022,13 @@ public partial class MainWindowViewModel : ObservableObject
             }
 
             CanonicalizeRuleFolders(SelectedRule);
+            UpdateRuleMetadata(SelectedRule);
+            if (SelectedRule.HasErrors)
+            {
+                StatusMessage = "Finish the required rule details before saving.";
+                WizardViewModel.ErrorMessage = SelectedRule.ErrorMessage;
+                return false;
+            }
 
             var existing = await _ruleRepository.GetByIdAsync(SelectedRule.Id);
             if (existing == null)
@@ -983,6 +1080,7 @@ public partial class MainWindowViewModel : ObservableObject
     private bool CanSaveRule() =>
         SelectedRule != null &&
         !string.IsNullOrWhiteSpace(SelectedRule.Name) &&
+        (CurrentEditorMode != RuleEditorMode.GuidedWorkflow || WizardViewModel.IsReviewStage) &&
         StateManager.CurrentState != ApplicationLifecycleState.ExecutingBatch;
 
     /// <summary>
@@ -1360,6 +1458,7 @@ public partial class MainWindowViewModel : ObservableObject
     private void ViewLogs()
     {
         if (!ConfirmDiscardRuleEdits()) return;
+        if (!ConfirmDiscardSettingsEdits()) return;
         CurrentView = NavigationView.Logs;
         StatusMessage = "Viewing logs";
     }
@@ -1371,6 +1470,7 @@ public partial class MainWindowViewModel : ObservableObject
     private void ViewHistory()
     {
         if (!ConfirmDiscardRuleEdits()) return;
+        if (!ConfirmDiscardSettingsEdits()) return;
         CurrentView = NavigationView.History;
         StatusMessage = "History & Rollback Journal";
     }
@@ -1392,6 +1492,8 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ViewHelp()
     {
+        if (!ConfirmDiscardRuleEdits()) return;
+        if (!ConfirmDiscardSettingsEdits()) return;
         CurrentView = NavigationView.Help;
         StatusMessage = "Help";
     }
@@ -1403,6 +1505,7 @@ public partial class MainWindowViewModel : ObservableObject
     private async Task NavigateToDashboardAsync()
     {
         if (!ConfirmDiscardRuleEdits()) return;
+        if (!ConfirmDiscardSettingsEdits()) return;
         CurrentView = NavigationView.Dashboard;
         StatusMessage = "Dashboard";
         await DashboardViewModel.LoadDashboardDataAsync();
@@ -1414,6 +1517,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void NavigateToRuleEditor()
     {
+        if (!ConfirmDiscardSettingsEdits()) return;
         CurrentView = NavigationView.RuleEditor;
         StatusMessage = "Rule Editor";
     }
@@ -1425,6 +1529,7 @@ public partial class MainWindowViewModel : ObservableObject
     private void NavigateToFolders()
     {
         if (!ConfirmDiscardRuleEdits()) return;
+        if (!ConfirmDiscardSettingsEdits()) return;
         CurrentView = NavigationView.Folders;
         StatusMessage = "Monitored Folders Hub";
     }
@@ -1436,6 +1541,7 @@ public partial class MainWindowViewModel : ObservableObject
     private void NavigateToPreviewReview()
     {
         if (!ConfirmDiscardRuleEdits()) return;
+        if (!ConfirmDiscardSettingsEdits()) return;
         CurrentView = NavigationView.PreviewReview;
         StatusMessage = "Preview & Review Workspace";
     }

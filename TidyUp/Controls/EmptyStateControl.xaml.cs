@@ -210,9 +210,9 @@ public partial class EmptyStateControl : UserControl
     {
         var isError = variant == EmptyStateVariant.Error;
         IconBadge.SetResourceReference(Border.BackgroundProperty,
-            isError ? "Win11ErrorBackgroundBrush" : "Win11SubtleSurfaceBrush");
+            isError ? "DsCriticalSubtleBrush" : "DsAccentSubtleBrush");
         IconBadge.SetResourceReference(Border.BorderBrushProperty,
-            isError ? "Win11ErrorBrush" : "Win11SubtleBorderBrush");
+            isError ? "DsCriticalBrush" : "DsBorderBrush");
 
         if (IconForeground != null)
         {
@@ -221,7 +221,7 @@ public partial class EmptyStateControl : UserControl
         else
         {
             IconGlyph.SetResourceReference(Control.ForegroundProperty,
-                isError ? "Win11ErrorBrush" : "Win11AccentBrush");
+                isError ? "DsCriticalBrush" : "DsAccentBrush");
         }
     }
 

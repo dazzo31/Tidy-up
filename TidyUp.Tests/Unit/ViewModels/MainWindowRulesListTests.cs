@@ -321,11 +321,9 @@ public class MainWindowRulesListTests : IDisposable
         mockRepo.Setup(r => r.UpdateExecutionOrdersAsync(Moq.It.IsAny<IEnumerable<(Guid RuleId, int Order)>>()))
             .Throws(new InvalidOperationException("Simulated SQLite write error"));
 
-        var mockImportExport = new Moq.Mock<TidyUp.Services.IImportExportService>();
-
         var vm = new MainWindowViewModel(
             mockRepo.Object,
-            mockImportExport.Object,
+            _serviceProvider.GetRequiredService<IRuleSerializationService>(),
             _serviceProvider);
 
         var r1 = new Rule { Name = "First Rule", ExecutionOrder = 0 };
@@ -451,11 +449,9 @@ public class MainWindowRulesListTests : IDisposable
         mockRepo.Setup(r => r.AddRangeAsync(Moq.It.IsAny<IEnumerable<Rule>>()))
             .Throws(new InvalidOperationException("Simulated SQLite constraint violation"));
 
-        var mockImportExport = new Moq.Mock<TidyUp.Services.IImportExportService>();
-
         var vm = new MainWindowViewModel(
             mockRepo.Object,
-            mockImportExport.Object,
+            _serviceProvider.GetRequiredService<IRuleSerializationService>(),
             _serviceProvider)
         {
             ConfirmImportCallback = (msg, title) => true

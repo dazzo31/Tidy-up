@@ -245,9 +245,10 @@ public class ActionExecutor(
 
             if (!string.IsNullOrEmpty(destinationBase))
             {
-                var fullBase = Path.GetFullPath(destinationBase).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                var normalizedBase = Path.GetFullPath(destinationBase).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
                 var fullTarget = Path.GetFullPath(plannedAction.TargetPath);
-                if (!fullTarget.StartsWith(fullBase, StringComparison.OrdinalIgnoreCase))
+                if (!string.Equals(fullTarget, normalizedBase, StringComparison.OrdinalIgnoreCase) &&
+                    !fullTarget.StartsWith(normalizedBase + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                 {
                     return new ActionResult
                     {
@@ -502,7 +503,7 @@ public class ActionExecutor(
         }
         catch (Exception ex)
         {
-            if (!string.IsNullOrEmpty(displacedBackupPath) && File.Exists(displacedBackupPath) && !File.Exists(fullDestPath))
+            if (!string.IsNullOrEmpty(displacedBackupPath) && File.Exists(displacedBackupPath) && !string.IsNullOrEmpty(fullDestPath) && !File.Exists(fullDestPath))
             {
                 try { File.Move(displacedBackupPath, fullDestPath); } catch { }
             }
@@ -624,7 +625,7 @@ public class ActionExecutor(
         }
         catch (Exception ex)
         {
-            if (!string.IsNullOrEmpty(displacedBackupPath) && File.Exists(displacedBackupPath) && !File.Exists(fullDestPath))
+            if (!string.IsNullOrEmpty(displacedBackupPath) && File.Exists(displacedBackupPath) && !string.IsNullOrEmpty(fullDestPath) && !File.Exists(fullDestPath))
             {
                 try { File.Move(displacedBackupPath, fullDestPath); } catch { }
             }
@@ -718,7 +719,7 @@ public class ActionExecutor(
         }
         catch (Exception ex)
         {
-            if (!string.IsNullOrEmpty(displacedBackupPath) && File.Exists(displacedBackupPath) && !File.Exists(newPath))
+            if (!string.IsNullOrEmpty(displacedBackupPath) && File.Exists(displacedBackupPath) && !string.IsNullOrEmpty(newPath) && !File.Exists(newPath))
             {
                 try { File.Move(displacedBackupPath, newPath); } catch { }
             }
@@ -807,7 +808,7 @@ public class ActionExecutor(
         }
         catch (Exception ex)
         {
-            if (!string.IsNullOrEmpty(displacedBackupPath) && File.Exists(displacedBackupPath) && !File.Exists(newPath))
+            if (!string.IsNullOrEmpty(displacedBackupPath) && File.Exists(displacedBackupPath) && !string.IsNullOrEmpty(newPath) && !File.Exists(newPath))
             {
                 try { File.Move(displacedBackupPath, newPath); } catch { }
             }
@@ -893,6 +894,7 @@ public class ActionExecutor(
             await Task.Run(() =>
             {
                 using var archive = ArchiveFactory.OpenArchive(fileInfo.FullName, new ReaderOptions());
+                var canonicalDestRoot = Path.GetFullPath(destPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
                 var options = new ExtractionOptions
                 {
                     ExtractFullPath = true,
@@ -901,6 +903,11 @@ public class ActionExecutor(
 
                 foreach (var entry in archive.Entries.Where(e => !e.IsDirectory))
                 {
+                    var resolvedEntryPath = Path.GetFullPath(Path.Combine(destPath, entry.Key ?? string.Empty));
+                    if (!resolvedEntryPath.StartsWith(canonicalDestRoot, StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new InvalidOperationException($"Archive entry '{entry.Key}' attempts directory traversal outside destination '{destPath}'.");
+                    }
                     entry.WriteToDirectory(destPath, options);
                 }
             });
@@ -948,8 +955,8 @@ public class ActionExecutor(
                 };
             }
 
-            // Block dangerous shell metacharacters that could chain commands
-            string[] dangerousPatterns = ["&&", "||", "|", ";", "`", "$(", "%COMSPEC%", "%SystemRoot%"];
+            // Block dangerous shell metacharacters that could chain commands, escape tokens, or redirect I/O
+            string[] dangerousPatterns = ["&", "|", ";", "`", "$(", ">", "<", "^", "\r", "\n", "%COMSPEC%", "%SystemRoot%"];
             foreach (var pattern in dangerousPatterns)
             {
                 if (command.Contains(pattern, StringComparison.OrdinalIgnoreCase))

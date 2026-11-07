@@ -19,8 +19,8 @@
 
         <!-- Page header -->
         <controls:PageHeader Grid.Row="0" Margin="0,0,0,12"
-                             Title="Logs"
-                             Subtitle="Application and rule-execution events, filterable and exportable."/>
+                             Title="Diagnostics"
+                             Subtitle="Technical application and rule events. Filter, review, or export the current results."/>
 
         <!-- Statistics Cards -->
         <UniformGrid Grid.Row="1" Rows="1" Columns="4" Margin="0,0,0,8">
@@ -51,61 +51,72 @@
         </UniformGrid>
 
         <!-- Filters -->
-        <materialDesign:Card Grid.Row="2" Margin="0,8,0,8" Padding="12">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                    <TextBlock Text="Search" FontSize="12" Opacity="0.7" Margin="0,0,0,4"/>
+        <materialDesign:Card Grid.Row="2" Margin="0,8,0,8" Padding="12,10">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel Margin="0,0,8,6">
+                    <TextBlock Text="Search" FontSize="11" Opacity="0.7" Margin="0,0,0,2"/>
                     <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                              materialDesign:HintAssist.Hint="Search logs..."
-                             Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+                             Width="160"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             AutomationProperties.Name="Search logs"/>
                 </StackPanel>
 
-                <StackPanel Grid.Column="1" Margin="8,0">
-                    <TextBlock Text="Status" FontSize="12" Opacity="0.7" Margin="0,0,0,4"/>
+                <StackPanel Margin="0,0,8,6">
+                    <TextBlock Text="Status" FontSize="11" Opacity="0.7" Margin="0,0,0,2"/>
                     <ComboBox ItemsSource="{Binding AvailableStatuses}"
                               AutomationProperties.Name="Filter by status"
                               SelectedItem="{Binding SelectedStatus}"
+                              Width="120"
                               Style="{StaticResource MaterialDesignOutlinedComboBox}"/>
                 </StackPanel>
 
-                <StackPanel Grid.Column="2" Margin="8,0">
-                    <TextBlock Text="Rule" FontSize="12" Opacity="0.7" Margin="0,0,0,4"/>
+                <StackPanel Margin="0,0,8,6">
+                    <TextBlock Text="Rule" FontSize="11" Opacity="0.7" Margin="0,0,0,2"/>
                     <ComboBox ItemsSource="{Binding AvailableRules}"
                               AutomationProperties.Name="Filter by rule"
                               SelectedItem="{Binding SelectedRule}"
+                              Width="130"
                               Style="{StaticResource MaterialDesignOutlinedComboBox}"/>
                 </StackPanel>
 
-                <StackPanel Grid.Column="3" Margin="8,0,0,0">
-                    <TextBlock Text="Date Range" FontSize="12" Opacity="0.7" Margin="0,0,0,4"/>
+                <StackPanel Margin="0,0,8,6">
+                    <TextBlock Text="Date Range" FontSize="11" Opacity="0.7" Margin="0,0,0,2"/>
                     <StackPanel Orientation="Horizontal">
-                        <DatePicker SelectedDate="{Binding StartDate}" Width="100" Margin="0,0,4,0"
+                        <DatePicker SelectedDate="{Binding StartDate}" Width="105" Margin="0,0,4,0"
                                     materialDesign:HintAssist.Hint="From" AutomationProperties.Name="From date"/>
-                        <TextBlock Text="to" VerticalAlignment="Center" Margin="4,0"/>
-                        <DatePicker SelectedDate="{Binding EndDate}" Width="100" Margin="4,0,0,0"
+                        <TextBlock Text="to" VerticalAlignment="Center" Margin="2,0"/>
+                        <DatePicker SelectedDate="{Binding EndDate}" Width="105" Margin="4,0,0,0"
                                     materialDesign:HintAssist.Hint="To" AutomationProperties.Name="To date"/>
                     </StackPanel>
                 </StackPanel>
 
-                <StackPanel Grid.Column="4" VerticalAlignment="Bottom" Margin="8,0,0,0">
-                    <Button Content="Clear Filters"
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,6">
+                    <Button Content="Apply"
+                            Command="{Binding ApplyFiltersCommand}"
+                            Style="{StaticResource DsButton.Primary}"
+                            Margin="0,0,6,0"
+                            AutomationProperties.Name="Apply log filters"/>
+                    <Button Content="Clear"
                             Command="{Binding ClearFiltersCommand}"
-                            Style="{StaticResource MaterialDesignOutlinedButton}"
-                            Padding="8,4"/>
+                            Style="{StaticResource DsButton.Secondary}"
+                            AutomationProperties.Name="Clear log filters"/>
                 </StackPanel>
-            </Grid>
+            </WrapPanel>
         </materialDesign:Card>
 
         <!-- Logs DataGrid -->
         <materialDesign:Card Grid.Row="3" Margin="0,8">
+            <Grid>
+            <ProgressBar IsIndeterminate="True"
+                         Height="3"
+                         VerticalAlignment="Top"
+                         Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}"
+                         Foreground="{DynamicResource DsAccentBrush}"/>
+            <controls:EmptyStateControl IconKind="FileSearchOutline"
+                                        Title="No diagnostic entries"
+                                        Description="No events match the current filters. Clear filters or refresh to check for new events."
+                                        Visibility="{Binding Logs.Count, Converter={StaticResource CountToVisibilityConverter}, ConverterParameter=Zero}"/>
             <DataGrid ItemsSource="{Binding Logs}"
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
@@ -114,11 +125,16 @@
                       SelectionMode="Single"
                       HeadersVisibility="Column"
                       GridLinesVisibility="Horizontal"
-                      Margin="0">
+                      Margin="0"
+                      Visibility="{Binding Logs.Count, Converter={StaticResource CountToVisibilityConverter}}">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Timestamp" Binding="{Binding Timestamp, StringFormat=yyyy-MM-dd HH:mm:ss}" Width="140"/>
                     <DataGridTextColumn Header="Rule" Binding="{Binding RuleName}" Width="150"/>
-                    <DataGridTextColumn Header="File Path" Binding="{Binding FilePath}" Width="250"/>
+                    <DataGridTextColumn Header="File Path" Binding="{Binding FilePath}" Width="250">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="ToolTip" Value="{Binding FilePath}"/></Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
                     <DataGridTextColumn Header="Action" Binding="{Binding ActionPerformed}" Width="120"/>
                     <DataGridTemplateColumn Header="Status" Width="80">
                         <DataGridTemplateColumn.CellTemplate>
@@ -159,6 +175,7 @@
                     <DataGridTextColumn Header="Error Message" Binding="{Binding ErrorMessage}" Width="*"/>
                 </DataGrid.Columns>
             </DataGrid>
+            </Grid>
         </materialDesign:Card>
 
         <!-- Action Buttons -->
@@ -167,7 +184,14 @@
                 <TextBlock DockPanel.Dock="Left"
                            Text="{Binding StatusMessage}"
                            VerticalAlignment="Center"
-                           Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+                           Foreground="{DynamicResource DsTextSecondaryBrush}"/>
+
+                <TextBlock DockPanel.Dock="Left"
+                           Text="{Binding ErrorMessage}"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource Win11ErrorBrush}"
+                           Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}"/>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Command="{Binding LoadLogsCommand}"

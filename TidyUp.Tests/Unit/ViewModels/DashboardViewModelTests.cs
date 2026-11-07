@@ -118,6 +118,22 @@ public class DashboardViewModelTests
     }
 
     [Fact]
+    public async Task LoadDashboardDataAsync_WhenThereAreNoRuns_ShowsNoDataInsteadOfAPerfectRate()
+    {
+        _ruleRepoMock.Setup(repository => repository.GetAllAsync()).ReturnsAsync(new List<Rule>());
+        _logRepoMock.Setup(repository => repository.GetStatisticsAsync()).ReturnsAsync(new LogStatistics());
+        _logRepoMock.Setup(repository => repository.GetFilteredAsync(null, null, null, null, null, 20))
+            .ReturnsAsync(new List<ActionLogEntity>());
+
+        var vm = CreateViewModel();
+
+        await vm.LoadDashboardDataAsync();
+
+        vm.SuccessRateFormatted.Should().Be("No data");
+        vm.SuccessRateSubtitle.Should().Be("No runs yet");
+    }
+
+    [Fact]
     public async Task ScanFolderAsync_InvokesWatcherReconcilerForSpecificPath()
     {
         // Arrange
@@ -175,6 +191,7 @@ public class DashboardViewModelTests
 
     [Theory]
     [InlineData("RuleEditor")]
+    [InlineData("Folders")]
     [InlineData("Logs")]
     [InlineData("Settings")]
     public void NavigationCommands_RaiseRequestNavigateWithTargetView(string target)
@@ -194,6 +211,10 @@ public class DashboardViewModelTests
             case "Logs":
                 vm.NavigateToLogsCommand.Execute(null);
                 requestedView.Should().Be(NavigationView.Logs);
+                break;
+            case "Folders":
+                vm.NavigateToFoldersCommand.Execute(null);
+                requestedView.Should().Be(NavigationView.Folders);
                 break;
             case "Settings":
                 vm.NavigateToSettingsCommand.Execute(null);

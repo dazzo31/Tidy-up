@@ -74,6 +74,10 @@ public class FoldersViewModelTests : IDisposable
         tempItem.LinkedRulesSummary.Should().Contain("Rule 2");
         tempItem.Exists.Should().BeTrue();
         tempItem.IsHealthy.Should().BeTrue();
+        tempItem.AccessStatus.Should().Be("Available");
+        tempItem.RuleLinkStatus.Should().Be("2 linked rules");
+        tempItem.MonitoringStatus.Should().Be("Watching");
+        tempItem.IsReady.Should().BeTrue();
 
         var missingItem = _viewModel.MonitoredFolders.FirstOrDefault(f => f.Path.Contains("NonExistent"));
         missingItem.Should().NotBeNull();
@@ -294,6 +298,8 @@ public class FoldersViewModelTests : IDisposable
 
         item.IsPaused.Should().BeTrue();
         item.WatcherStatus.Should().Be("Paused");
+        item.PauseResumeLabel.Should().Be("Resume monitoring");
+        item.PauseResumeIcon.Should().Be(MaterialDesignThemes.Wpf.PackIconKind.PlayCircleOutline);
         fileMonitorMock.Verify(m => m.PauseFolder(_tempTestDir), Times.Once);
         catalogMock.Verify(c => c.SetFolderPausedAsync(_tempTestDir, true, default), Times.Once);
 
@@ -302,6 +308,8 @@ public class FoldersViewModelTests : IDisposable
 
         item.IsPaused.Should().BeFalse();
         item.WatcherStatus.Should().Be("Watching");
+        item.PauseResumeLabel.Should().Be("Pause monitoring");
+        item.PauseResumeIcon.Should().Be(MaterialDesignThemes.Wpf.PackIconKind.PauseCircleOutline);
         fileMonitorMock.Verify(m => m.ResumeFolder(_tempTestDir), Times.Once);
         catalogMock.Verify(c => c.SetFolderPausedAsync(_tempTestDir, false, default), Times.Once);
     }
@@ -360,6 +368,48 @@ public class FoldersViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task RemoveStandaloneFolderAsync_ConfirmsThenRemovesTheCatalogEntry()
+    {
+        var catalogMock = new Mock<IMonitoredFolderCatalog>();
+        catalogMock.Setup(catalog => catalog.RemoveStandaloneFolderAsync(_tempTestDir, default)).ReturnsAsync(true);
+        catalogMock.Setup(catalog => catalog.Folders)
+            .Returns(new ReadOnlyObservableCollection<MonitoredFolderState>(new ObservableCollection<MonitoredFolderState>()));
+
+        var viewModel = new FoldersViewModel(_ruleRepoMock.Object, monitoredFolderCatalog: catalogMock.Object)
+        {
+            ConfirmRemoveFolderCallback = (_, _) => true
+        };
+        var item = new MonitoredFolderItemViewModel { Path = _tempTestDir, IsStandalone = true };
+        viewModel.MonitoredFolders.Add(item);
+
+        await viewModel.RemoveStandaloneFolderAsync(item);
+
+        catalogMock.Verify(catalog => catalog.RemoveStandaloneFolderAsync(_tempTestDir, default), Times.Once);
+        catalogMock.Verify(catalog => catalog.RefreshAsync(default), Times.Once);
+        viewModel.StatusMessage.Should().Contain("Removed folder");
+    }
+
+    [Fact]
+    public async Task RemoveStandaloneFolderAsync_DoesNotRemoveARuleLinkedFolder()
+    {
+        var catalogMock = new Mock<IMonitoredFolderCatalog>();
+        var viewModel = new FoldersViewModel(_ruleRepoMock.Object, monitoredFolderCatalog: catalogMock.Object)
+        {
+            ConfirmRemoveFolderCallback = (_, _) => true
+        };
+
+        await viewModel.RemoveStandaloneFolderAsync(new MonitoredFolderItemViewModel
+        {
+            Path = _tempTestDir,
+            IsStandalone = false,
+            LinkedRulesCount = 1
+        });
+
+        catalogMock.Verify(catalog => catalog.RemoveStandaloneFolderAsync(It.IsAny<string>(), default), Times.Never);
+        viewModel.StatusMessage.Should().Contain("linked to a rule");
+    }
+
+    [Fact]
     public async Task AddMonitoredFolderAsync_WhenNetworkShare_SetsIntegrationPendingNotice()
     {
         var catalogMock = new Mock<IMonitoredFolderCatalog>();
@@ -375,7 +425,7 @@ public class FoldersViewModelTests : IDisposable
         viewModel.NewFolderPathInput = @"\\Server\Share\Documents";
         await viewModel.AddMonitoredFolderAsync();
 
-        viewModel.StatusMessage.Should().Contain("[Integration Pending]");
+        viewModel.StatusMessage.Should().Contain("not monitored automatically");
     }
 
     [Fact]

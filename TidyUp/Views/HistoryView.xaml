@@ -24,8 +24,8 @@
 
         <!-- 0: Page header -->
         <controls:PageHeader Grid.Row="0" Margin="0,0,0,12"
-                             Title="History"
-                             Subtitle="Durable journal of every operation, with audit details and conflict-safe rollback.">
+                             Title="Activity"
+                             Subtitle="Recent file changes, their results, and available undo information.">
             <Button Command="{Binding LoadPageCommand}"
                     AutomationProperties.Name="Refresh history"
                     Style="{StaticResource MaterialDesignOutlinedButton}"
@@ -84,12 +84,12 @@
                     <Button Content="Filter"
                             Command="{Binding LoadPageCommand}"
                             Style="{StaticResource MaterialDesignRaisedButton}"
-                            Height="28" Padding="12,0" Margin="0,0,6,0"/>
+                            MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="12,0" Margin="0,0,6,0"/>
 
                     <Button Content="Clear"
                             Command="{Binding ClearFiltersCommand}"
                             Style="{StaticResource MaterialDesignOutlinedButton}"
-                            Height="28" Padding="10,0"/>
+                            MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="10,0"/>
                 </WrapPanel>
             </StackPanel>
         </materialDesign:Card>
@@ -110,13 +110,13 @@
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Command="{Binding FirstPageCommand}"
                             Style="{StaticResource MaterialDesignFlatButton}"
-                            Width="30" Height="28" Padding="0" ToolTip="First Page">
+                            MinHeight="{StaticResource DsControlHeightDense}" MinWidth="{StaticResource DsControlHeightDense}" Width="32" Height="32" Padding="0" ToolTip="First Page" AutomationProperties.Name="First Page">
                         <materialDesign:PackIcon Kind="PageFirst" Width="18" Height="18"/>
                     </Button>
 
                     <Button Command="{Binding PreviousPageCommand}"
                             Style="{StaticResource MaterialDesignFlatButton}"
-                            Width="30" Height="28" Padding="0" ToolTip="Previous Page">
+                            MinHeight="{StaticResource DsControlHeightDense}" MinWidth="{StaticResource DsControlHeightDense}" Width="32" Height="32" Padding="0" ToolTip="Previous Page" AutomationProperties.Name="Previous Page">
                         <materialDesign:PackIcon Kind="ChevronLeft" Width="18" Height="18"/>
                     </Button>
 
@@ -125,13 +125,13 @@
 
                     <Button Command="{Binding NextPageCommand}"
                             Style="{StaticResource MaterialDesignFlatButton}"
-                            Width="30" Height="28" Padding="0" ToolTip="Next Page">
+                            MinHeight="{StaticResource DsControlHeightDense}" MinWidth="{StaticResource DsControlHeightDense}" Width="32" Height="32" Padding="0" ToolTip="Next Page" AutomationProperties.Name="Next Page">
                         <materialDesign:PackIcon Kind="ChevronRight" Width="18" Height="18"/>
                     </Button>
 
                     <Button Command="{Binding LastPageCommand}"
                             Style="{StaticResource MaterialDesignFlatButton}"
-                            Width="30" Height="28" Padding="0" ToolTip="Last Page">
+                            MinHeight="{StaticResource DsControlHeightDense}" MinWidth="{StaticResource DsControlHeightDense}" Width="32" Height="32" Padding="0" ToolTip="Last Page" AutomationProperties.Name="Last Page">
                         <materialDesign:PackIcon Kind="PageLast" Width="18" Height="18"/>
                     </Button>
                 </StackPanel>
@@ -149,7 +149,7 @@
                 <controls:EmptyStateControl
                     IconKind="History"
                     Title="No History Records Found"
-                    Description="No operations match your search and filter criteria. Executed file operations will appear in this durable journal."
+                    Description="No operations match these filters. File changes will appear here after they run."
                     Visibility="{Binding HistoryEntries.Count, Converter={StaticResource CountToVisibilityConverter}, ConverterParameter=Zero}"
                     Margin="32"/>
 
@@ -200,7 +200,7 @@
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Click="ExportCsv_Click"
                             Style="{StaticResource MaterialDesignOutlinedButton}"
-                            Height="30" Padding="12,0" Margin="0,0,8,0"
+                            MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="12,0" Margin="0,0,8,0"
                             ToolTip="Click to export filtered records, or right-click for options">
                         <Button.ContextMenu>
                             <ContextMenu>
@@ -216,7 +216,7 @@
 
                     <Button Click="ExportJson_Click"
                             Style="{StaticResource MaterialDesignOutlinedButton}"
-                            Height="30" Padding="12,0"
+                            MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="12,0"
                             ToolTip="Click to export filtered records, or right-click for options">
                         <Button.ContextMenu>
                             <ContextMenu>

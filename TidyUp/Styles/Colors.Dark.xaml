@@ -4,6 +4,65 @@
     <!-- Dark overlay for Colors.xaml. Merged AFTER it while the Dark theme is active, so these keys win.
          Every key here must also exist in Colors.xaml (enforced by ThemePaletteTests). -->
 
+    <!-- Atomic design semantic palette. Keep exact key parity with Colors.xaml. -->
+    <Color x:Key="DsCanvasColor">#1B1B1B</Color>
+    <SolidColorBrush x:Key="DsCanvasBrush" Color="{StaticResource DsCanvasColor}"/>
+
+    <Color x:Key="DsSurfaceColor">#242424</Color>
+    <SolidColorBrush x:Key="DsSurfaceBrush" Color="{StaticResource DsSurfaceColor}"/>
+
+    <Color x:Key="DsSurfaceSubtleColor">#2B2B2B</Color>
+    <SolidColorBrush x:Key="DsSurfaceSubtleBrush" Color="{StaticResource DsSurfaceSubtleColor}"/>
+
+    <Color x:Key="DsSurfaceRaisedColor">#303030</Color>
+    <SolidColorBrush x:Key="DsSurfaceRaisedBrush" Color="{StaticResource DsSurfaceRaisedColor}"/>
+
+    <Color x:Key="DsBorderColor">#424242</Color>
+    <SolidColorBrush x:Key="DsBorderBrush" Color="{StaticResource DsBorderColor}"/>
+
+    <Color x:Key="DsBorderStrongColor">#626262</Color>
+    <SolidColorBrush x:Key="DsBorderStrongBrush" Color="{StaticResource DsBorderStrongColor}"/>
+
+    <Color x:Key="DsTextPrimaryColor">#F5F5F5</Color>
+    <SolidColorBrush x:Key="DsTextPrimaryBrush" Color="{StaticResource DsTextPrimaryColor}"/>
+
+    <Color x:Key="DsTextSecondaryColor">#C8C8C8</Color>
+    <SolidColorBrush x:Key="DsTextSecondaryBrush" Color="{StaticResource DsTextSecondaryColor}"/>
+
+    <Color x:Key="DsTextDisabledColor">#9A9A9A</Color>
+    <SolidColorBrush x:Key="DsTextDisabledBrush" Color="{StaticResource DsTextDisabledColor}"/>
+
+    <Color x:Key="DsAccentColor">#4CC2FF</Color>
+    <SolidColorBrush x:Key="DsAccentBrush" Color="{StaticResource DsAccentColor}"/>
+    <Color x:Key="DsAccentHoverColor">#76D1FF</Color>
+    <SolidColorBrush x:Key="DsAccentHoverBrush" Color="{StaticResource DsAccentHoverColor}"/>
+    <Color x:Key="DsAccentSubtleColor">#0F2F45</Color>
+    <SolidColorBrush x:Key="DsAccentSubtleBrush" Color="{StaticResource DsAccentSubtleColor}"/>
+    <Color x:Key="DsOnAccentColor">#101010</Color>
+    <SolidColorBrush x:Key="DsOnAccentBrush" Color="{StaticResource DsOnAccentColor}"/>
+
+    <Color x:Key="DsSuccessColor">#6CCB5F</Color>
+    <SolidColorBrush x:Key="DsSuccessBrush" Color="{StaticResource DsSuccessColor}"/>
+    <Color x:Key="DsSuccessSubtleColor">#16311A</Color>
+    <SolidColorBrush x:Key="DsSuccessSubtleBrush" Color="{StaticResource DsSuccessSubtleColor}"/>
+
+    <Color x:Key="DsWarningColor">#FFB27A</Color>
+    <SolidColorBrush x:Key="DsWarningBrush" Color="{StaticResource DsWarningColor}"/>
+    <Color x:Key="DsWarningSubtleColor">#3A2410</Color>
+    <SolidColorBrush x:Key="DsWarningSubtleBrush" Color="{StaticResource DsWarningSubtleColor}"/>
+
+    <Color x:Key="DsCriticalColor">#FF99A4</Color>
+    <SolidColorBrush x:Key="DsCriticalBrush" Color="{StaticResource DsCriticalColor}"/>
+    <Color x:Key="DsCriticalSubtleColor">#3D1A1F</Color>
+    <SolidColorBrush x:Key="DsCriticalSubtleBrush" Color="{StaticResource DsCriticalSubtleColor}"/>
+    <Color x:Key="DsOnCriticalColor">#101010</Color>
+    <SolidColorBrush x:Key="DsOnCriticalBrush" Color="{StaticResource DsOnCriticalColor}"/>
+
+    <Color x:Key="DsCodeSurfaceColor">#161B1E</Color>
+    <SolidColorBrush x:Key="DsCodeSurfaceBrush" Color="{StaticResource DsCodeSurfaceColor}"/>
+    <Color x:Key="DsCodeTextColor">#ECEFF1</Color>
+    <SolidColorBrush x:Key="DsCodeTextBrush" Color="{StaticResource DsCodeTextColor}"/>
+
     <!-- Windows 11 Fluent Surface & Border Tokens -->
     <Color x:Key="Win11SubtleBorderColor">#3A3A3A</Color>
     <SolidColorBrush x:Key="Win11SubtleBorderBrush" Color="{StaticResource Win11SubtleBorderColor}"/>

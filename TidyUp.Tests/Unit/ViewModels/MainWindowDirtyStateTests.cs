@@ -169,7 +169,7 @@ public class MainWindowDirtyStateTests : IDisposable
     [Fact]
     public async Task MainWindowViewModel_FailedSave_RetainsDirtyFlagAndSetsStatusMessage()
     {
-        // Rule without monitored folders fails repository validation
+        // Rule without monitored folders fails rule validation before any repository write.
         var rule = new Rule { Name = "Invalid Rule Without Folders" };
         _viewModel.SelectedRule = rule;
         rule.Name = "Invalid Rule Modified";
@@ -179,7 +179,7 @@ public class MainWindowDirtyStateTests : IDisposable
 
         success.Should().BeFalse();
         _viewModel.IsRuleDirty.Should().BeTrue("failed save must retain dirty state");
-        _viewModel.StatusMessage.Should().Contain("Error saving rule");
+        _viewModel.StatusMessage.Should().Contain("Finish the required rule details");
     }
 
     [Fact]

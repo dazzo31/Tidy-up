@@ -247,6 +247,14 @@ public class RuleSerializationService : IRuleSerializationService
                     {
                         result.Warnings.Add($"Rule '{rule.Name}': Copy destination '{copy.DestinationPath}' flagged ({copyReason}).");
                     }
+                    else if (action is ExtractArchiveAction extract && IsPathUnsafe(extract.DestinationPath, out var extractReason))
+                    {
+                        result.Warnings.Add($"Rule '{rule.Name}': Extraction destination '{extract.DestinationPath}' flagged ({extractReason}).");
+                    }
+                    else if (action is RunCommandAction runCmd && !string.IsNullOrWhiteSpace(runCmd.Command))
+                    {
+                        result.Warnings.Add($"Rule '{rule.Name}': Contains external command action ('{runCmd.Command}'). Review command safety before enabling.");
+                    }
                 }
 
                 result.ImportedRules.Add(rule);

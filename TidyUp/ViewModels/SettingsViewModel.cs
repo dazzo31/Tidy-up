@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Reflection;
+using System.ComponentModel;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -62,6 +63,14 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _statusMessage = "";
 
+    [ObservableProperty]
+    private bool _isDirty;
+
+    private AppSettings? _savedSettings;
+    private AppSettings? _observedSettings;
+
+    public Func<string, string, bool> ConfirmResetHandler { get; set; } = DefaultConfirmReset;
+
     /// <summary>Opens the first-run wizard; supplied by the application because a view-model must not create windows.</summary>
     public Func<Task>? RunSetupWizardHandler { get; set; }
 
@@ -103,6 +112,8 @@ public partial class SettingsViewModel : ObservableObject
         );
 
         _availableThemes = new ObservableCollection<string>(AppThemes.All);
+        Settings.PropertyChanged += Settings_PropertyChanged;
+        _observedSettings = Settings;
 
         // Load settings asynchronously; UI starts with defaults until loaded
         _ = LoadSettingsAsync();
@@ -114,6 +125,7 @@ public partial class SettingsViewModel : ObservableObject
         try
         {
             Settings = await _settingsRepository.LoadAsync();
+            CaptureSavedSettings();
         }
         catch (Exception ex)
         {
@@ -129,6 +141,7 @@ public partial class SettingsViewModel : ObservableObject
         {
             StatusMessage = "Saving settings...";
             await _settingsRepository.SaveAsync(Settings);
+            CaptureSavedSettings();
             StatusMessage = "Settings saved successfully";
 
             // Clear status after 3 seconds
@@ -146,6 +159,14 @@ public partial class SettingsViewModel : ObservableObject
     {
         try
         {
+            if (!ConfirmResetHandler(
+                    "Reset all application settings to their defaults? Rules and monitored folders will not be changed.",
+                    "Reset settings"))
+            {
+                StatusMessage = "Reset settings cancelled";
+                return;
+            }
+
             StatusMessage = "Resetting to defaults...";
             await _settingsRepository.ResetToDefaultsAsync();
 
@@ -163,6 +184,49 @@ public partial class SettingsViewModel : ObservableObject
             StatusMessage = $"Error resetting settings: {ex.Message}";
         }
     }
+
+    [RelayCommand]
+    private void DiscardChanges()
+    {
+        if (_savedSettings == null)
+        {
+            return;
+        }
+
+        Settings.CopyFrom(_savedSettings);
+        IsDirty = false;
+        StatusMessage = "Unsaved settings discarded";
+    }
+
+    partial void OnSettingsChanged(AppSettings value)
+    {
+        if (_observedSettings != null)
+        {
+            _observedSettings.PropertyChanged -= Settings_PropertyChanged;
+        }
+
+        value.PropertyChanged += Settings_PropertyChanged;
+        _observedSettings = value;
+    }
+
+    private void Settings_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(AppSettings.SchemaVersion))
+        {
+            IsDirty = true;
+        }
+    }
+
+    private void CaptureSavedSettings()
+    {
+        _savedSettings = AppSettings.CreateDefault();
+        _savedSettings.CopyFrom(Settings);
+        IsDirty = false;
+    }
+
+    private static bool DefaultConfirmReset(string message, string title) =>
+        System.Windows.MessageBox.Show(message, title, System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning)
+        == System.Windows.MessageBoxResult.Yes;
 
     public string DefaultBackupsDirectory => _paths?.BackupsDirectory ?? string.Empty;
 

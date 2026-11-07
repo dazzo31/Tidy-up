@@ -37,8 +37,10 @@ public partial class PlannedActionItemViewModel : ObservableObject
     public PlannedActionItemViewModel(PlannedFileAction plannedAction)
     {
         PlannedAction = plannedAction;
-        // Default to approved only if there are no conflicts and not skipped
-        _isApproved = !plannedAction.HasConflict && !plannedAction.IsSkipped;
+        // A preview must never silently opt a user into an irreversible or external action.
+        // Low-risk file organization actions remain selected as a convenience; deletion and
+        // command execution require an explicit review decision.
+        _isApproved = !plannedAction.HasConflict && !plannedAction.IsSkipped && !IsHighRisk(plannedAction);
     }
 
     public Guid Id => PlannedAction.Id;
@@ -57,6 +59,11 @@ public partial class PlannedActionItemViewModel : ObservableObject
     public string? ConflictDescription => PlannedAction.ConflictDescription;
     public ConflictResolution ConflictResolution => PlannedAction.ConflictResolution;
 
+    public bool RequiresExplicitApproval => IsHighRisk(PlannedAction);
+
+    private static bool IsHighRisk(PlannedFileAction action) =>
+        action.ActionType is ActionType.Delete or ActionType.RunCommand;
+
     public string Extension
     {
         get
@@ -68,14 +75,14 @@ public partial class PlannedActionItemViewModel : ObservableObject
 
     public string ActionBadgeText => ActionType switch
     {
-        ActionType.Move => "MOVE",
-        ActionType.Copy => "COPY",
-        ActionType.Rename => "RENAME",
-        ActionType.ChangeExtension => "CHANGE EXT",
-        ActionType.Delete => "DELETE",
-        ActionType.ExtractArchive => "EXTRACT",
-        ActionType.RunCommand => "COMMAND",
-        _ => ActionType.ToString().ToUpperInvariant()
+        ActionType.Move => "Move",
+        ActionType.Copy => "Copy",
+        ActionType.Rename => "Rename",
+        ActionType.ChangeExtension => "Change extension",
+        ActionType.Delete => "Delete",
+        ActionType.ExtractArchive => "Extract",
+        ActionType.RunCommand => "Run command",
+        _ => ActionType.ToString()
     };
 
     public string ActionBadgeBackground => ActionType switch
@@ -106,9 +113,9 @@ public partial class PlannedActionItemViewModel : ObservableObject
     {
         get
         {
-            if (IsExecuted) return ExecutionFailed ? "FAILED" : "APPLIED";
-            if (HasConflict) return "CONFLICT";
-            return "READY";
+            if (IsExecuted) return ExecutionFailed ? "Failed" : "Applied";
+            if (HasConflict) return "Conflict";
+            return RequiresExplicitApproval ? "Needs review" : "Ready";
         }
     }
 
@@ -155,6 +162,9 @@ public partial class PreviewViewModel : ObservableObject
     private Rule? _currentRule;
 
     [ObservableProperty]
+    private ObservableCollection<Rule> _availableRules = new();
+
+    [ObservableProperty]
     private EvaluationBreakdown? _selectedFileExplanation;
 
     [ObservableProperty]
@@ -166,7 +176,11 @@ public partial class PreviewViewModel : ObservableObject
     public int MoveCount => AllItems.Count(i => i.ActionType == ActionType.Move);
     public int CopyCount => AllItems.Count(i => i.ActionType == ActionType.Copy);
     public int RenameCount => AllItems.Count(i => i.ActionType == ActionType.Rename);
-    public int DeleteCount => AllItems.Count(i => i.ActionType == ActionType.Delete);
+    public int RecycleBinCount => AllItems.Count(i => i.ActionType == ActionType.Delete &&
+        i.FileAction is DeleteFileAction { UseRecycleBin: true });
+    public int PermanentDeleteCount => AllItems.Count(i => i.ActionType == ActionType.Delete &&
+        i.FileAction is not DeleteFileAction { UseRecycleBin: true });
+    public int OtherActionCount => AllItems.Count(i => i.ActionType is ActionType.ChangeExtension or ActionType.ExtractArchive or ActionType.RunCommand);
 
     /// <summary>
     /// Delegate for requesting user confirmation before applying changes.
@@ -280,6 +294,17 @@ public partial class PreviewViewModel : ObservableObject
     public int PendingApprovedCount => AllItems.Count > 0
         ? AllItems.Count(i => i.CanBeApplied)
         : ApprovedCount;
+
+    public int VisibleApprovedCount => FilteredItems.Count(i => i.CanBeApplied);
+
+    public int HiddenApprovedCount => Math.Max(0, PendingApprovedCount - VisibleApprovedCount);
+
+    /// <summary>Selection scope shown beside bulk actions and repeated in the final confirmation.</summary>
+    public string SelectionScopeMessage => HiddenApprovedCount > 0
+        ? $"{PendingApprovedCount} selected; {HiddenApprovedCount} hidden by filters"
+        : PendingApprovedCount == 1
+            ? "1 selected"
+            : $"{PendingApprovedCount} selected";
 
     [ObservableProperty]
     private int _executedSuccessCount;
@@ -466,7 +491,9 @@ public partial class PreviewViewModel : ObservableObject
         OnPropertyChanged(nameof(MoveCount));
         OnPropertyChanged(nameof(CopyCount));
         OnPropertyChanged(nameof(RenameCount));
-        OnPropertyChanged(nameof(DeleteCount));
+        OnPropertyChanged(nameof(RecycleBinCount));
+        OnPropertyChanged(nameof(PermanentDeleteCount));
+        OnPropertyChanged(nameof(OtherActionCount));
 
         if (plan.IsIncomplete || plan.ScanErrors.Count > 0)
         {
@@ -511,7 +538,9 @@ public partial class PreviewViewModel : ObservableObject
         OnPropertyChanged(nameof(MoveCount));
         OnPropertyChanged(nameof(CopyCount));
         OnPropertyChanged(nameof(RenameCount));
-        OnPropertyChanged(nameof(DeleteCount));
+        OnPropertyChanged(nameof(RecycleBinCount));
+        OnPropertyChanged(nameof(PermanentDeleteCount));
+        OnPropertyChanged(nameof(OtherActionCount));
         ApplyChangesCommand.NotifyCanExecuteChanged();
     }
 
@@ -528,6 +557,22 @@ public partial class PreviewViewModel : ObservableObject
         }
 
         await SimulateRuleAsync(CurrentRule);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanGeneratePreview))]
+    public async Task GeneratePreviewAsync()
+    {
+        if (CurrentRule != null)
+        {
+            await SimulateRuleAsync(CurrentRule);
+        }
+    }
+
+    private bool CanGeneratePreview() => CurrentRule != null;
+
+    partial void OnCurrentRuleChanged(Rule? value)
+    {
+        GeneratePreviewCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>
@@ -636,7 +681,10 @@ public partial class PreviewViewModel : ObservableObject
         else
         {
             // Standard confirmation for non-destructive operations
-            var confirmMsg = $"Are you sure you want to apply {approvedItems.Count} approved file action(s)?\n\nThis will execute file operations on disk.";
+            var hiddenSelectionWarning = HiddenApprovedCount > 0
+                ? $"\n\n{HiddenApprovedCount} selected action(s) are hidden by the current filters and will also be applied."
+                : string.Empty;
+            var confirmMsg = $"Are you sure you want to apply {approvedItems.Count} approved file action(s)?{hiddenSelectionWarning}\n\nThis will execute file operations on disk.";
             if (!ConfirmApplyHandler(confirmMsg, "Confirm Apply Changes"))
             {
                 StatusMessage = "Apply changes cancelled by user.";
@@ -930,6 +978,7 @@ public partial class PreviewViewModel : ObservableObject
         }
 
         FilteredItems = new ObservableCollection<PlannedActionItemViewModel>(query.ToList());
+        UpdateApprovedCount();
     }
 
     private void PopulateFilterOptions()
@@ -953,6 +1002,9 @@ public partial class PreviewViewModel : ObservableObject
     {
         ApprovedCount = AllItems.Count(i => i.CanBeApplied);
         OnPropertyChanged(nameof(PendingApprovedCount));
+        OnPropertyChanged(nameof(VisibleApprovedCount));
+        OnPropertyChanged(nameof(HiddenApprovedCount));
+        OnPropertyChanged(nameof(SelectionScopeMessage));
         OnPropertyChanged(nameof(CanApplyChanges));
         OnPropertyChanged(nameof(ApplyButtonText));
     }

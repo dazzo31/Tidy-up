@@ -47,7 +47,7 @@ public sealed class FirstRunViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task Finish_AppliesChoices_PersistsThatTheWizardWasSeen_AndCreatesADisabledSampleRule()
+    public async Task Finish_AppliesChoices_PersistsThatTheWizardWasSeen_WithoutCreatingSampleDataByDefault()
     {
         var vm = Create();
         vm.EnableSystemTray = false;
@@ -65,6 +65,17 @@ public sealed class FirstRunViewModelTests : IDisposable
         saved.DefaultConflictResolution.Should().Be(ConflictResolution.Overwrite);
         vm.WasCompleted.Should().BeTrue();
         closed.Should().BeTrue();
+
+        _added.Should().BeEmpty("sample data is opt-in");
+    }
+
+    [Fact]
+    public async Task Finish_WhenSampleRuleIsExplicitlyRequested_CreatesADisabledSampleRule()
+    {
+        var vm = Create();
+        vm.CreateSampleRule = true;
+
+        await vm.FinishCommand.ExecuteAsync(null);
 
         var sample = _added.Should().ContainSingle().Subject;
         sample.Name.Should().Be(FirstRunViewModel.SampleRuleName);
@@ -162,7 +173,7 @@ public sealed class FirstRunViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Navigation_StaysWithinTheFiveSteps()
+    public void Navigation_StaysWithinTheThreeSteps()
     {
         var vm = Create();
 
@@ -170,6 +181,6 @@ public sealed class FirstRunViewModelTests : IDisposable
         vm.CurrentStep.Should().Be(1);
 
         for (var i = 0; i < 10; i++) vm.NextCommand.Execute(null);
-        vm.CurrentStep.Should().Be(5);
+        vm.CurrentStep.Should().Be(3);
     }
 }

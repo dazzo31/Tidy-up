@@ -19,7 +19,7 @@
             </Grid.RowDefinitions>
 
             <!-- Instructions -->
-            <Border Grid.Row="0" Margin="0,0,0,16" Padding="12" CornerRadius="6" Background="{DynamicResource MaterialDesignToolBarBackground}">
+            <Border Grid.Row="0" Margin="0,0,0,16" Padding="12" CornerRadius="6" Background="{DynamicResource DsSurfaceSubtleBrush}">
                 <StackPanel>
                     <TextBlock Text="Step 4: Review, Validate Safety &amp; Dry Run"
                                Style="{StaticResource MaterialDesignSubtitle1TextBlock}"
@@ -34,8 +34,13 @@
             <materialDesign:Card Grid.Row="1" Margin="0,0,0,16" Padding="16" UniformCornerRadius="8">
                 <Grid>
                     <Grid.RowDefinitions>
+                        <!-- 0: Rule Name & Description -->
                         <RowDefinition Height="Auto"/>
+                        <!-- 1: Plain-Language Summary -->
                         <RowDefinition Height="Auto"/>
+                        <!-- 2: Folders & Actions Summary -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- 3: Safety / Default Disabled Notice -->
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
@@ -50,39 +55,42 @@
                     </StackPanel>
 
                     <!-- Plain-Language Natural Language Summary -->
-                    <Border Margin="0,4,0,12" Padding="12" CornerRadius="6" Background="{DynamicResource PrimaryHueLightBrush}">
+                    <Border Grid.Row="1" Margin="0,4,0,12" Padding="12" CornerRadius="6"
+                            Background="{DynamicResource DsSurfaceSubtleBrush}"
+                            BorderBrush="{DynamicResource DsBorderBrush}"
+                            BorderThickness="1">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                <materialDesign:PackIcon Kind="TextRecognition" Foreground="{DynamicResource PrimaryHueDarkBrush}" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <TextBlock Text="Plain-Language Summary:" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource PrimaryHueDarkBrush}" VerticalAlignment="Center"/>
+                                <materialDesign:PackIcon Kind="TextRecognition" Foreground="{DynamicResource DsAccentBrush}" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="Plain-Language Summary:" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource DsAccentBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
                             <TextBlock Text="{Binding RuleNaturalLanguageSummary}"
                                        FontSize="13" FontStyle="Italic" TextWrapping="Wrap"
-                                       Foreground="{DynamicResource MaterialDesignBody}"/>
+                                       Foreground="{DynamicResource DsTextPrimaryBrush}"/>
                         </StackPanel>
                     </Border>
 
                     <!-- Folders & Actions Quick Summary -->
-                    <Grid Grid.Row="1" Margin="0,8,0,0">
+                    <Grid Grid.Row="2" Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <Border Grid.Column="0" Margin="0,0,8,0" Padding="10" CornerRadius="6" Background="{DynamicResource MaterialDesignToolBarBackground}">
+                        <Border Grid.Column="0" Margin="0,0,8,0" Padding="10" CornerRadius="6" Background="{DynamicResource DsSurfaceSubtleBrush}">
                             <StackPanel>
                                 <TextBlock Text="Monitored Folders" FontWeight="SemiBold" FontSize="12" Opacity="0.8"/>
                                 <ItemsControl ItemsSource="{Binding MonitoredFolders}" Margin="0,4,0,0">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding Path, StringFormat='• {0}'}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Path, StringFormat='• {0}'}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </StackPanel>
                         </Border>
 
-                        <Border Grid.Column="1" Margin="8,0,0,0" Padding="10" CornerRadius="6" Background="{DynamicResource MaterialDesignToolBarBackground}">
+                        <Border Grid.Column="1" Margin="8,0,0,0" Padding="10" CornerRadius="6" Background="{DynamicResource DsSurfaceSubtleBrush}">
                             <StackPanel>
                                 <TextBlock Text="Configured Actions" FontWeight="SemiBold" FontSize="12" Opacity="0.8"/>
                                 <ItemsControl ItemsSource="{Binding ActionEditor.Actions}" Margin="0,4,0,0">
@@ -97,7 +105,7 @@
                     </Grid>
 
                     <!-- Default Disabled Notice -->
-                    <Border Grid.Row="2" Margin="0,12,0,0" Padding="8,6" CornerRadius="4" Background="{DynamicResource Win11WarningBackgroundBrush}">
+                    <Border Grid.Row="3" Margin="0,0,0,0" Padding="8,6" CornerRadius="4" Background="{DynamicResource Win11WarningBackgroundBrush}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="InformationOutline" Foreground="{DynamicResource Win11WarningBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                             <TextBlock Text="Safety Notice: This rule will be created in Disabled state by default to prevent premature execution."
@@ -185,7 +193,7 @@
 
                     <!-- Dry-Run Results (if available) -->
                     <Border Grid.Row="1" Margin="0,8,0,0" Padding="12" CornerRadius="6"
-                            Background="{DynamicResource MaterialDesignToolBarBackground}"
+                            Background="{DynamicResource DsSurfaceSubtleBrush}"
                             Visibility="{Binding ExecutionPlan, Converter={StaticResource NullToVisibilityConverter}, FallbackValue=Collapsed}">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">

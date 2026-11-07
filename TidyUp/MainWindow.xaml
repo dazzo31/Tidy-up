@@ -15,9 +15,9 @@
         Title="{Binding WindowTitle}" 
         Height="720" Width="1280"
         MinHeight="600" MinWidth="900"
-        Background="{DynamicResource MaterialDesignPaper}"
-        FontFamily="{materialDesign:MaterialDesignFont}"
-        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        Background="{DynamicResource DsCanvasBrush}"
+        FontFamily="{StaticResource DsFontFamily}"
+        TextElement.Foreground="{DynamicResource DsTextPrimaryBrush}"
         WindowStartupLocation="CenterScreen"
         WindowStyle="SingleBorderWindow"
         ResizeMode="CanResize"
@@ -38,8 +38,6 @@
         <KeyBinding Key="D" Modifiers="Control" Command="{Binding NavigateToDashboardCommand}"/>
         <KeyBinding Key="N" Modifiers="Control" Command="{Binding CreateNewRuleCommand}"/>
         <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveRuleCommand}"/>
-        <KeyBinding Key="Delete" Command="{Binding DeleteRuleCommand}"/>
-        <KeyBinding Key="Space" Command="{Binding ToggleRuleCommand}"/>
         <KeyBinding Key="F5" Command="{Binding LoadRulesCommand}"/>
         <KeyBinding Key="T" Modifiers="Control" Command="{Binding TestRuleCommand}"/>
         <KeyBinding Key="F1" Command="{Binding ViewHelpCommand}"/>
@@ -53,14 +51,14 @@
 
         <!-- Modern Persistent Navigation Rail (Left Sidebar) -->
         <Border Grid.Column="0" 
-                Background="{DynamicResource MaterialDesignToolBarBackground}"
-                BorderBrush="{DynamicResource MaterialDesignDivider}"
+                Background="{DynamicResource DsSurfaceBrush}"
+                BorderBrush="{DynamicResource DsBorderBrush}"
                 BorderThickness="0,0,1,0">
             <DockPanel>
                 <!-- App Header -->
                 <Border DockPanel.Dock="Top" 
                         Padding="16,14" 
-                        BorderBrush="{DynamicResource MaterialDesignDivider}" 
+                        BorderBrush="{DynamicResource DsBorderBrush}" 
                         BorderThickness="0,0,0,1">
                     <StackPanel Orientation="Horizontal">
                         <controls:TidyUpLogo Width="24" Height="24"
@@ -94,7 +92,7 @@
                     <StackPanel Margin="8,10,8,10">
                         <!-- 1. Dashboard -->
                         <Button Command="{Binding NavigateToDashboardCommand}"
-                                ToolTip="Operational Dashboard (Ctrl+1, Ctrl+D)"
+                                ToolTip="Overview (Ctrl+1, Ctrl+D)"
                                 AutomationProperties.Name="Dashboard"
                                 AutomationProperties.HelpText="Navigate to operational dashboard"
                                 TabIndex="1"
@@ -152,18 +150,18 @@
                             </StackPanel>
                         </Button>
 
-                        <!-- 5. History -->
+                        <!-- 5. Activity -->
                         <Button Command="{Binding ViewHistoryCommand}"
-                                ToolTip="Operation History &amp; Journal (Ctrl+5)"
-                                AutomationProperties.Name="History and Journal"
-                                AutomationProperties.HelpText="Navigate to execution history and rollback journal"
+                                ToolTip="Activity (Ctrl+5)"
+                                AutomationProperties.Name="Activity"
+                                AutomationProperties.HelpText="Navigate to recent file activity and undo records"
                                 TabIndex="5"
                                 FocusVisualStyle="{StaticResource AccessibleFocusVisual}"
                                 Style="{StaticResource MaterialDesignFlatButton}"
                                 Height="40" Margin="0,2" HorizontalContentAlignment="Left">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Kind="History" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                <TextBlock Text="History" VerticalAlignment="Center" FontWeight="Medium"/>
+                                <TextBlock Text="Activity" VerticalAlignment="Center" FontWeight="Medium"/>
                             </StackPanel>
                         </Button>
 
@@ -182,26 +180,24 @@
                             </StackPanel>
                         </Button>
 
-                        <Separator Margin="0,10,0,4" Background="{DynamicResource MaterialDesignDivider}"/>
+                        <Separator Margin="0,10,0,4" Background="{DynamicResource DsBorderBrush}"/>
 
                         <!-- Auxiliary destinations: still real pages, just not part of the six-step workflow -->
-                        <TextBlock Text="MORE"
-                                   FontSize="10"
-                                   FontWeight="Bold"
-                                   Opacity="0.6"
+                        <TextBlock Text="More"
+                                   Style="{StaticResource DsText.Caption}"
                                    Margin="12,0,0,4"
                                    AutomationProperties.HeadingLevel="Level2"/>
 
-                        <!-- Logs -->
+                        <!-- Diagnostics -->
                         <Button Command="{Binding ViewLogsCommand}"
-                                ToolTip="System Logs"
-                                AutomationProperties.Name="System Logs"
+                                ToolTip="Diagnostics"
+                                AutomationProperties.Name="Diagnostics"
                                 FocusVisualStyle="{StaticResource AccessibleFocusVisual}"
                                 Style="{StaticResource MaterialDesignFlatButton}"
                                 Height="36" Margin="0,2" HorizontalContentAlignment="Left">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Kind="FileDocumentOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                <TextBlock Text="Logs" VerticalAlignment="Center" FontWeight="Medium"/>
+                                <TextBlock Text="Diagnostics" VerticalAlignment="Center" FontWeight="Medium"/>
                             </StackPanel>
                         </Button>
 
@@ -254,18 +250,18 @@
                 <DockPanel Grid.Column="0" Margin="4,4,2,4">
                     <!-- Rule List Header -->
                     <Border DockPanel.Dock="Top" 
-                            Background="{DynamicResource MaterialDesignToolBarBackground}" 
+                            Background="{DynamicResource DsSurfaceBrush}" 
                             Padding="12,6,6,6">
                         <DockPanel>
                             <TextBlock Text="Rules" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Button ToolTip="Refresh (F5)" Command="{Binding LoadRulesCommand}" Style="{StaticResource MaterialDesignIconButton}" Width="28" Height="28">
+                                <Button ToolTip="Refresh (F5)" AutomationProperties.Name="Refresh Rules" Command="{Binding LoadRulesCommand}" Style="{StaticResource DsButton.Icon}">
                                     <materialDesign:PackIcon Kind="Refresh" Width="16" Height="16"/>
                                 </Button>
-                                <Button ToolTip="Import Rules" Command="{Binding ImportRulesCommand}" Style="{StaticResource MaterialDesignIconButton}" Width="28" Height="28">
+                                <Button ToolTip="Import Rules" AutomationProperties.Name="Import Rules" Command="{Binding ImportRulesCommand}" Style="{StaticResource DsButton.Icon}">
                                     <materialDesign:PackIcon Kind="Import" Width="16" Height="16"/>
                                 </Button>
-                                <Button ToolTip="Export All Rules" Command="{Binding ExportAllRulesCommand}" Style="{StaticResource MaterialDesignIconButton}" Width="28" Height="28">
+                                <Button ToolTip="Export All Rules" AutomationProperties.Name="Export All Rules" Command="{Binding ExportAllRulesCommand}" Style="{StaticResource DsButton.Icon}">
                                     <materialDesign:PackIcon Kind="ExportVariant" Width="16" Height="16"/>
                                 </Button>
                             </StackPanel>
@@ -304,7 +300,8 @@
                             <Button Content="All"
                                     Command="{Binding SetFilterCommand}"
                                     CommandParameter="{x:Static enums:RuleFilterType.All}"
-                                    Height="24" Padding="6,1" Margin="0,0,3,0" FontSize="11"
+                                    MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="8,2" Margin="0,0,3,0" FontSize="11"
+                                    AutomationProperties.Name="Show all rules"
                                     Style="{StaticResource MaterialDesignOutlinedButton}"
                                     Opacity="{Binding FilterAllOpacity}"
                                     FontWeight="{Binding FilterAllFontWeight}"
@@ -313,7 +310,8 @@
                             <Button Content="Active"
                                     Command="{Binding SetFilterCommand}"
                                     CommandParameter="{x:Static enums:RuleFilterType.EnabledOnly}"
-                                    Height="24" Padding="6,1" Margin="0,0,3,0" FontSize="11"
+                                    MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="8,2" Margin="0,0,3,0" FontSize="11"
+                                    AutomationProperties.Name="Show all rules"
                                     Style="{StaticResource MaterialDesignOutlinedButton}"
                                     Opacity="{Binding FilterEnabledOpacity}"
                                     FontWeight="{Binding FilterEnabledFontWeight}"
@@ -322,7 +320,8 @@
                             <Button Content="Disabled"
                                     Command="{Binding SetFilterCommand}"
                                     CommandParameter="{x:Static enums:RuleFilterType.DisabledOnly}"
-                                    Height="24" Padding="6,1" Margin="0,0,3,0" FontSize="11"
+                                    MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="8,2" Margin="0,0,3,0" FontSize="11"
+                                    AutomationProperties.Name="Show all rules"
                                     Style="{StaticResource MaterialDesignOutlinedButton}"
                                     Opacity="{Binding FilterDisabledOpacity}"
                                     FontWeight="{Binding FilterDisabledFontWeight}"
@@ -331,7 +330,8 @@
                             <Button Content="Errors"
                                     Command="{Binding SetFilterCommand}"
                                     CommandParameter="{x:Static enums:RuleFilterType.HasErrors}"
-                                    Height="24" Padding="6,1" FontSize="11"
+                                    MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="8,2" FontSize="11"
+                                    AutomationProperties.Name="Show rules with errors"
                                     Style="{StaticResource MaterialDesignOutlinedButton}"
                                     Opacity="{Binding FilterErrorsOpacity}"
                                     FontWeight="{Binding FilterErrorsFontWeight}"
@@ -345,9 +345,7 @@
                         <controls:EmptyStateControl
                             IconKind="FilterOff"
                             Title="No Rules Configured"
-                            Description="No organization rules found. Create a rule to automate sorting and organizing files."
-                            ActionText="Create Rule (Ctrl+N)"
-                            ActionCommand="{Binding CreateNewRuleCommand}"
+                            Description="Use New Rule in the navigation rail when you are ready to create one."
                             Visibility="{Binding FilteredRules.Count, Converter={StaticResource CountToVisibilityConverter}, ConverterParameter=Zero}"
                             Margin="12,24,12,12"/>
 
@@ -415,7 +413,7 @@
                                                             </Style.Triggers>
                                                         </Style>
                                                     </Border.Style>
-                                                    <TextBlock FontSize="9" FontWeight="Bold" VerticalAlignment="Center">
+                                                    <TextBlock FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center">
                                                         <TextBlock.Style>
                                                             <Style TargetType="TextBlock">
                                                                 <Setter Property="Text" Value="Enabled"/>
@@ -436,7 +434,7 @@
                                                         Visibility="{Binding IsDirty, Converter={StaticResource BooleanToVisibilityConverter}}"
                                                         Background="{DynamicResource Win11WarningBackgroundBrush}" CornerRadius="3" Padding="4,0" Margin="6,0,0,0"
                                                         VerticalAlignment="Center" ToolTip="Rule has unsaved edits">
-                                                    <TextBlock Text="* Unsaved" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource Win11WarningBrush}"/>
+                                                    <TextBlock Text="* Unsaved" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Win11WarningBrush}"/>
                                                 </Border>
 
                                                 <!-- Validation error badge -->
@@ -459,14 +457,14 @@
                                         </StackPanel>
 
                                         <Border Grid.Column="2"
-                                               Background="{DynamicResource MaterialDesignToolBarBackground}"
+                                               Background="{DynamicResource DsSurfaceSubtleBrush}"
                                                CornerRadius="8"
                                                Padding="6,2"
                                                Margin="6,0,0,0"
                                                VerticalAlignment="Center"
                                                ToolTip="{Binding ExecutionOrderTooltip}">
                                             <TextBlock Text="{Binding ExecutionOrder}" 
-                                                      FontSize="10"
+                                                      FontSize="11"
                                                       FontWeight="Bold"/>
                                         </Border>
                                     </Grid>
@@ -479,13 +477,13 @@
                 <!-- GridSplitter -->
                 <GridSplitter Grid.Column="1" Width="4" 
                              HorizontalAlignment="Stretch" 
-                             Background="{DynamicResource MaterialDesignDivider}"/>
+                             Background="{DynamicResource DsBorderBrush}"/>
 
                 <!-- Right Panel: Rule Details -->
                 <DockPanel Grid.Column="2" Margin="2,4,4,4">
                     <!-- Header -->
                     <Border DockPanel.Dock="Top" 
-                            Background="{DynamicResource MaterialDesignToolBarBackground}" 
+                            Background="{DynamicResource DsSurfaceBrush}" 
                             Padding="12,8">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Left" Text="Rule Details" 
@@ -507,7 +505,8 @@
                                 <Button Content="Guided (4-Stage)"
                                         Command="{Binding SetEditorModeCommand}"
                                         CommandParameter="{x:Static enums:RuleEditorMode.GuidedWorkflow}"
-                                        Height="24" Padding="8,1" Margin="0,0,4,0" FontSize="11"
+                                        MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="10,2" Margin="0,0,4,0" FontSize="11"
+                                        AutomationProperties.Name="Switch to Guided workflow"
                                         Style="{StaticResource MaterialDesignOutlinedButton}"
                                         Opacity="{Binding GuidedModeOpacity}"
                                         FontWeight="{Binding GuidedModeFontWeight}"
@@ -515,7 +514,8 @@
                                 <Button Content="Advanced (Tabs)"
                                         Command="{Binding SetEditorModeCommand}"
                                         CommandParameter="{x:Static enums:RuleEditorMode.AdvancedTabs}"
-                                        Height="24" Padding="8,1" FontSize="11"
+                                        MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="10,2" FontSize="11"
+                                        AutomationProperties.Name="Switch to Advanced tabs"
                                         Style="{StaticResource MaterialDesignOutlinedButton}"
                                         Opacity="{Binding AdvancedModeOpacity}"
                                         FontWeight="{Binding AdvancedModeFontWeight}"
@@ -557,12 +557,22 @@
 
                     <!-- Save Button -->
                     <Border DockPanel.Dock="Bottom" 
-                           BorderBrush="{DynamicResource MaterialDesignDivider}" 
+                           BorderBrush="{DynamicResource DsBorderBrush}" 
                            BorderThickness="0,1,0,0" Padding="12,8">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentEditorMode}" Value="AdvancedTabs">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
                         <Button Style="{StaticResource MaterialDesignRaisedButton}"
-                                Content="Save Rule"
+                                Content="Save changes"
                                 Command="{Binding SaveRuleCommand}"
-                                AutomationProperties.Name="Save rule"
+                                AutomationProperties.Name="Save advanced rule changes"
                                 HorizontalAlignment="Right"/>
                     </Border>
 
@@ -572,10 +582,7 @@
                         <controls:EmptyStateControl
                             IconKind="FilterOutline"
                             Title="No rule selected"
-                            Description="Pick a rule from the list to edit it here, or create a new one to start automating a folder."
-                            ActionText="New Rule (Ctrl+N)"
-                            ActionCommand="{Binding CreateNewRuleCommand}"
-                            ActionVisibility="{Binding Rules.Count, Converter={StaticResource CountToVisibilityConverter}}"
+                            Description="Pick a rule from the list to edit it here."
                             Margin="0,24,0,0">
                             <controls:EmptyStateControl.Style>
                                 <Style TargetType="controls:EmptyStateControl">
@@ -949,24 +956,12 @@
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="AlertCircleOutline" Width="14" Height="14"
                                                  Foreground="{DynamicResource Win11ErrorBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                        <TextBlock Text="{Binding AlertBadgeText}" FontSize="10" FontWeight="Bold"
+                        <TextBlock Text="{Binding AlertBadgeText}" FontSize="11" FontWeight="SemiBold"
                                    Foreground="{DynamicResource Win11ErrorBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Border>
             </StatusBarItem>
 
-            <!-- State Badge with Tooltip -->
-            <StatusBarItem HorizontalAlignment="Right" Margin="0,0,12,0">
-                <Border styles:ThemeBrush.Background="{Binding StateBadgeBackground}" CornerRadius="4" Padding="6,2" VerticalAlignment="Center"
-                        ToolTip="{Binding StateBadgeTooltip}">
-                    <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="{Binding StateBadgeIcon}" Width="14" Height="14"
-                                                 styles:ThemeBrush.Foreground="{Binding StateBadgeForeground}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                        <TextBlock Text="{Binding StateBadgeText}" FontSize="10" FontWeight="Bold"
-                                   styles:ThemeBrush.Foreground="{Binding StateBadgeForeground}" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Border>
-            </StatusBarItem>
             <StatusBarItem HorizontalAlignment="Right">
                 <ProgressBar IsIndeterminate="True" 
                             Width="100" 

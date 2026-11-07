@@ -6,11 +6,13 @@
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:styles="clr-namespace:TidyUp.Styles"
              xmlns:controls="clr-namespace:TidyUp.Controls"
+             xmlns:molecules="clr-namespace:TidyUp.Controls.Molecules"
+             xmlns:organisms="clr-namespace:TidyUp.Controls.Organisms"
              xmlns:viewmodels="clr-namespace:TidyUp.ViewModels"
              mc:Ignorable="d" 
              d:DataContext="{d:DesignInstance Type=viewmodels:DashboardViewModel}"
              d:DesignHeight="700" d:DesignWidth="1100"
-             Background="{DynamicResource MaterialDesignPaper}">
+             Background="{DynamicResource DsCanvasBrush}">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <Grid Margin="24">
@@ -21,116 +23,96 @@
             </Grid.RowDefinitions>
 
             <!-- Dashboard Header -->
-            <controls:PageHeader Grid.Row="0" Margin="0,0,0,20"
-                                 Title="Operational Dashboard"
-                                 Subtitle="Real-time monitoring health, activity metrics, and folder automation status">
+            <controls:PageHeader Grid.Row="0" Margin="0,0,0,24"
+                                 Title="Overview"
+                                 Subtitle="See what TidyUp is watching and what it changed.">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Command="{Binding ScanAllFoldersCommand}"
-                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Style="{StaticResource DsButton.Secondary}"
                             Margin="0,0,8,0"
                             AutomationProperties.Name="Scan all folders"
                             ToolTip="Scan all active monitored folders now">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="FolderSync" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="Scan All Folders" VerticalAlignment="Center"/>
+                            <TextBlock Text="Scan now" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Command="{Binding LoadDashboardDataCommand}"
-                            Style="{StaticResource MaterialDesignIconButton}"
+                            Style="{StaticResource DsButton.Icon}"
                             AutomationProperties.Name="Refresh dashboard"
-                            ToolTip="Refresh Dashboard">
+                            ToolTip="Refresh overview">
                         <materialDesign:PackIcon Kind="Refresh"/>
                     </Button>
                 </StackPanel>
             </controls:PageHeader>
 
-            <!-- Metric Cards Row -->
-            <Grid Grid.Row="1" Margin="0,0,0,24">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
-                <controls:StatusCard Grid.Column="0" Margin="0,0,8,0"
+            <!-- Organism: reflows four metric molecules before any title is clipped. -->
+            <organisms:AdaptiveMetricGrid Grid.Row="1" Margin="0,0,0,24"
+                                          MinimumItemWidth="210"
+                                          HorizontalSpacing="8"
+                                          VerticalSpacing="8"
+                                          MaximumColumns="4">
+                <controls:StatusCard
                                      Title="Files Processed"
                                      Value="{Binding TotalFilesProcessed, StringFormat='{}{0:N0}'}"
-                                     Subtitle="Organized across all rules"
+                                     Subtitle="Across all rules"
                                      Icon="FileCheckOutline"
-                                     IconForeground="{DynamicResource PrimaryHueMidBrush}"/>
+                                     IconForeground="{DynamicResource DsAccentBrush}"/>
 
-                <controls:StatusCard Grid.Column="1" Margin="4,0,8,0"
+                <controls:StatusCard
                                      Title="Success Rate"
                                      Value="{Binding SuccessRateFormatted}"
-                                     Subtitle="{Binding TotalErrors, StringFormat='{}{0} failure(s) logged'}"
+                                     Subtitle="{Binding SuccessRateSubtitle}"
                                      Icon="CheckCircleOutline"
-                                     IconForeground="{DynamicResource Win11SuccessBrush}"/>
+                                     IconForeground="{DynamicResource DsSuccessBrush}"/>
 
-                <controls:StatusCard Grid.Column="2" Margin="4,0,8,0"
+                <controls:StatusCard
                                      Title="Active Rules"
                                      Value="{Binding ActiveRuleCount}"
                                      Subtitle="{Binding TotalRuleCount, StringFormat='of {0} configured rules'}"
                                      Icon="FilterOutline"
-                                     IconForeground="{DynamicResource Win11InfoBrush}"/>
+                                     IconForeground="{DynamicResource DsAccentBrush}"/>
 
-                <controls:StatusCard Grid.Column="3" Margin="8,0,0,0"
+                <controls:StatusCard
                                      Title="Monitored Folders"
                                      Value="{Binding MonitoredFolderCount}"
                                      Subtitle="{Binding LastActivityFormatted, StringFormat='Latest: {0}'}"
                                      Icon="FolderEyeOutline"
-                                     IconForeground="{DynamicResource Win11PurpleBrush}"/>
-            </Grid>
+                                     IconForeground="{DynamicResource DsTextSecondaryBrush}"/>
+            </organisms:AdaptiveMetricGrid>
 
-            <!-- Main Content Area: Monitored Folders (Left) & Recent Activity (Right) -->
-            <Grid Grid.Row="2">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.4*"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+            <!-- Organism: side-by-side when useful, stacked at compact content widths. -->
+            <organisms:AdaptiveSplitPanel Grid.Row="2" StackBelow="760" Gap="16" PrimaryWeight="1.4">
 
                 <!-- Left Column: Monitored Folders -->
-                <materialDesign:Card Grid.Column="0" Margin="0,0,12,0" Padding="16" UniformCornerRadius="8">
+                <Border Style="{StaticResource DsSurface.Panel}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
-                        <!-- Header -->
-                        <Grid Grid.Row="0" Margin="0,0,0,16">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Monitored Folders"
-                                           Style="{StaticResource MaterialDesignHeadline6TextBlock}"
-                                           FontWeight="SemiBold"/>
-                                <TextBlock Text="Directories actively tracked by file system watchers"
-                                           Style="{StaticResource MaterialDesignCaptionTextBlock}"
-                                           Opacity="0.6"/>
-                            </StackPanel>
-
-                            <Button Grid.Column="1"
-                                    Command="{Binding NavigateToRuleEditorCommand}"
-                                    Style="{StaticResource MaterialDesignFlatButton}"
-                                    Padding="8,4">
+                        <molecules:SectionHeader Grid.Row="0" Margin="0,0,0,16"
+                                                 Title="Folders"
+                                                 Description="Folders connected to active rules">
+                            <Button
+                                    Command="{Binding NavigateToFoldersCommand}"
+                                    Style="{StaticResource DsButton.Ghost}"
+                                    AutomationProperties.Name="Manage folders">
                                 <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Kind="Plus" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                    <TextBlock Text="Manage in Rules" VerticalAlignment="Center"/>
+                                    <materialDesign:PackIcon Kind="FolderCog" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <TextBlock Text="Manage folders" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
-                        </Grid>
+                        </molecules:SectionHeader>
 
                         <!-- Empty State for Monitored Folders -->
                         <controls:EmptyStateControl Grid.Row="1"
                             IconKind="FolderEye"
-                            Title="No Monitored Folders"
-                            Description="No directories are currently monitored. Add folders to rules to track file events automatically."
-                            ActionText="Manage in Rules"
-                            ActionCommand="{Binding NavigateToRuleEditorCommand}"
+                            Title="No folders yet"
+                            Description="Create a rule and choose the folder it should watch."
+                            ActionText="Manage folders"
+                            ActionCommand="{Binding NavigateToFoldersCommand}"
                             Visibility="{Binding MonitoredFolders.Count, Converter={StaticResource CountToVisibilityConverter}, ConverterParameter=Zero}"
                             Margin="0,16"/>
 
@@ -139,8 +121,7 @@
                                       Visibility="{Binding MonitoredFolders.Count, Converter={StaticResource CountToVisibilityConverter}}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Margin="0,0,0,10" Padding="12" CornerRadius="6"
-                                            Background="{DynamicResource MaterialDesignToolBarBackground}">
+                                    <Border Margin="0,0,0,8" Style="{StaticResource DsSurface.Subtle}">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto"/>
@@ -151,41 +132,38 @@
                                             <materialDesign:PackIcon Grid.Column="0"
                                                                     Kind="Folder"
                                                                     Width="28" Height="28"
-                                                                    Foreground="{DynamicResource PrimaryHueMidBrush}"
+                                                                    Foreground="{DynamicResource DsAccentBrush}"
                                                                     VerticalAlignment="Center"
                                                                     Margin="0,0,12,0"/>
 
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                 <StackPanel Orientation="Horizontal">
                                                     <TextBlock Text="{Binding DisplayName}"
-                                                               FontWeight="SemiBold"
-                                                               FontSize="14"/>
+                                                               Style="{StaticResource DsText.BodyStrong}"/>
                                                     <controls:StatusBadge Margin="8,0,0,0"
                                                                           Status="{Binding Status}"
                                                                           Detail="{Binding HealthStatusDetail}"/>
                                                     <Border Margin="6,0,0,0" Padding="6,1" CornerRadius="4"
-                                                            Background="{DynamicResource Win11SuccessBackgroundBrush}" VerticalAlignment="Center"
+                                                            Background="{DynamicResource DsSuccessSubtleBrush}" VerticalAlignment="Center"
                                                             Visibility="{Binding IncludeSubfolders, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                                        <TextBlock Text="Recursive" FontSize="10" Foreground="{DynamicResource Win11SuccessBrush}" FontWeight="SemiBold"/>
+                                                        <TextBlock Text="Subfolders" Style="{StaticResource DsText.Caption}" Foreground="{DynamicResource DsSuccessBrush}" FontWeight="SemiBold"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <TextBlock Text="{Binding Path}"
-                                                           Style="{StaticResource MaterialDesignCaptionTextBlock}"
-                                                           Opacity="0.7" TextTrimming="CharacterEllipsis"/>
+                                                           Style="{StaticResource DsText.Caption}" TextTrimming="CharacterEllipsis"/>
                                                 <TextBlock Text="{Binding AssociatedRules, StringFormat='Rules: {0}'}"
-                                                           FontSize="11" Opacity="0.5" Margin="0,2,0,0"
+                                                           Style="{StaticResource DsText.Caption}" Margin="0,2,0,0"
                                                            TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
 
                                             <!-- Scan Now Button -->
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                                 <ProgressBar IsIndeterminate="True"
-                                                             Width="20" Height="20"
-                                                             Style="{StaticResource MaterialDesignCircularProgressBar}"
+                                                             Style="{StaticResource DsProgress.Circular}"
                                                              Visibility="{Binding IsScanning, Converter={StaticResource BooleanToVisibilityConverter}}"
                                                              Margin="0,0,8,0"/>
-                                                <Button Style="{StaticResource MaterialDesignOutlinedButton}"
-                                                        Padding="8,4" Height="32"
+                                                <Button Style="{StaticResource DsButton.Secondary}"
+                                                        Padding="8,0" Height="32"
                                                         Command="{Binding DataContext.ScanFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}"
                                                         IsEnabled="{Binding CanScan}"
@@ -203,48 +181,34 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </Grid>
-                </materialDesign:Card>
+                </Border>
 
                 <!-- Right Column: Recent Activity Feed -->
-                <materialDesign:Card Grid.Column="1" Margin="12,0,0,0" Padding="16" UniformCornerRadius="8">
+                <Border Style="{StaticResource DsSurface.Panel}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
-                        <!-- Header -->
-                        <Grid Grid.Row="0" Margin="0,0,0,16">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Recent Activity"
-                                           Style="{StaticResource MaterialDesignHeadline6TextBlock}"
-                                           FontWeight="SemiBold"/>
-                                <TextBlock Text="Live feed of actions executed by active rules"
-                                           Style="{StaticResource MaterialDesignCaptionTextBlock}"
-                                           Opacity="0.6"/>
-                            </StackPanel>
-
-                            <Button Grid.Column="1"
+                        <molecules:SectionHeader Grid.Row="0" Margin="0,0,0,16"
+                                                 Title="Recent activity"
+                                                 Description="The latest actions completed by rules">
+                            <Button
                                     Command="{Binding NavigateToLogsCommand}"
-                                    Style="{StaticResource MaterialDesignFlatButton}"
-                                    Padding="8,4">
+                                    Style="{StaticResource DsButton.Ghost}">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="All Logs" VerticalAlignment="Center"/>
+                                    <TextBlock Text="View logs" VerticalAlignment="Center"/>
                                     <materialDesign:PackIcon Kind="ChevronRight" VerticalAlignment="Center" Margin="2,0,0,0"/>
                                 </StackPanel>
                             </Button>
-                        </Grid>
+                        </molecules:SectionHeader>
 
                         <!-- Empty State for Recent Activity -->
                         <controls:EmptyStateControl Grid.Row="1"
                             IconKind="History"
-                            Title="No Recent Activity"
-                            Description="Operations executed by active rules will appear here in real-time."
+                            Title="No activity yet"
+                            Description="Completed rule actions will appear here."
                             Visibility="{Binding RecentActivity.Count, Converter={StaticResource CountToVisibilityConverter}, ConverterParameter=Zero}"
                             Margin="0,16"/>
 
@@ -254,8 +218,7 @@
                             <ItemsControl ItemsSource="{Binding RecentActivity}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Margin="0,0,0,8" Padding="10" CornerRadius="6"
-                                                Background="{DynamicResource MaterialDesignToolBarBackground}">
+                                        <Border Margin="0,0,0,8" Style="{StaticResource DsSurface.Subtle}">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
@@ -272,11 +235,9 @@
 
                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding FileName}"
-                                                               FontWeight="SemiBold"
-                                                               FontSize="13"
+                                                               Style="{StaticResource DsText.BodyStrong}"
                                                                TextTrimming="CharacterEllipsis"/>
-                                                    <TextBlock Style="{StaticResource MaterialDesignCaptionTextBlock}"
-                                                               Opacity="0.7">
+                                                    <TextBlock Style="{StaticResource DsText.Caption}">
                                                         <Run Text="{Binding ActionPerformed}"/>
                                                         <Run Text=" • "/>
                                                         <Run Text="{Binding RuleName}" FontWeight="SemiBold"/>
@@ -285,8 +246,7 @@
 
                                                 <TextBlock Grid.Column="2"
                                                            Text="{Binding RelativeTime}"
-                                                           Style="{StaticResource MaterialDesignCaptionTextBlock}"
-                                                           Opacity="0.5"
+                                                           Style="{StaticResource DsText.Caption}"
                                                            VerticalAlignment="Center"/>
                                             </Grid>
                                         </Border>
@@ -295,8 +255,8 @@
                             </ItemsControl>
                         </ScrollViewer>
                     </Grid>
-                </materialDesign:Card>
-            </Grid>
+                </Border>
+            </organisms:AdaptiveSplitPanel>
         </Grid>
     </ScrollViewer>
 </UserControl>

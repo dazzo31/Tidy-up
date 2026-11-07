@@ -111,6 +111,59 @@ public class PreviewViewModelTests : IDisposable
         _viewModel.ApprovedCount.Should().Be(2); // Only unconflicted items default to approved
         _viewModel.RuleFilterOptions.Should().Contain(new[] { "All Rules", "Test Invoices Rule", "Receipts Rule", "Cleanup Rule" });
         _viewModel.ExtensionFilterOptions.Should().Contain(new[] { "All Extensions", ".pdf", ".jpg", ".tmp" });
+        _viewModel.RecycleBinCount.Should().Be(1);
+        _viewModel.PermanentDeleteCount.Should().Be(0);
+    }
+
+    [Fact]
+    public void LoadPlan_SeparatesPermanentDeletesAndOtherActionTypesInTheSummary()
+    {
+        var plan = new ExecutionPlan
+        {
+            PlannedActions =
+            {
+                new PlannedFileAction
+                {
+                    SourcePath = "delete-me.txt",
+                    ActionType = ActionType.Delete,
+                    FileAction = new DeleteFileAction { UseRecycleBin = false }
+                },
+                new PlannedFileAction
+                {
+                    SourcePath = "archive.zip",
+                    ActionType = ActionType.ExtractArchive,
+                    FileAction = new ExtractArchiveAction()
+                }
+            }
+        };
+
+        _viewModel.LoadPlan(plan);
+
+        _viewModel.RecycleBinCount.Should().Be(0);
+        _viewModel.PermanentDeleteCount.Should().Be(1);
+        _viewModel.OtherActionCount.Should().Be(1);
+    }
+
+    [Fact]
+    public void LoadPlan_RequiresExplicitApprovalForDeleteAndCommandActions()
+    {
+        var plan = new ExecutionPlan
+        {
+            PlannedActions =
+            {
+                new PlannedFileAction { SourcePath = "move.txt", ActionType = ActionType.Move, FileAction = new MoveFileAction() },
+                new PlannedFileAction { SourcePath = "delete.txt", ActionType = ActionType.Delete, FileAction = new DeleteFileAction() },
+                new PlannedFileAction { SourcePath = "command.txt", ActionType = ActionType.RunCommand, FileAction = new RunCommandAction() }
+            }
+        };
+
+        _viewModel.LoadPlan(plan);
+
+        _viewModel.AllItems[0].IsApproved.Should().BeTrue();
+        _viewModel.AllItems[1].IsApproved.Should().BeFalse();
+        _viewModel.AllItems[1].RequiresExplicitApproval.Should().BeTrue();
+        _viewModel.AllItems[2].IsApproved.Should().BeFalse();
+        _viewModel.AllItems[2].RequiresExplicitApproval.Should().BeTrue();
     }
 
     #endregion
@@ -130,6 +183,30 @@ public class PreviewViewModelTests : IDisposable
         // Assert
         _viewModel.FilteredItems.Should().HaveCount(1);
         _viewModel.FilteredItems[0].SourcePath.Should().EndWith("invoice1.pdf");
+    }
+
+    [Fact]
+    public void FilteredSelection_DisclosesApprovedItemsHiddenByFilters()
+    {
+        _viewModel.LoadPlan(CreateSampleExecutionPlan());
+
+        _viewModel.SelectedRuleFilter = "Test Invoices Rule";
+
+        _viewModel.VisibleApprovedCount.Should().Be(1);
+        _viewModel.HiddenApprovedCount.Should().Be(1);
+        _viewModel.SelectionScopeMessage.Should().Be("2 selected; 1 hidden by filters");
+    }
+
+    [Fact]
+    public void SelectVisible_ChangesOnlyTheFilteredItems()
+    {
+        _viewModel.LoadPlan(CreateSampleExecutionPlan());
+        _viewModel.SelectedRuleFilter = "Test Invoices Rule";
+
+        _viewModel.RejectAll();
+
+        _viewModel.AllItems[0].IsApproved.Should().BeFalse();
+        _viewModel.AllItems[1].IsApproved.Should().BeTrue("a hidden item must not be affected by a visible-scope action");
     }
 
     [Fact]
@@ -264,6 +341,23 @@ public class PreviewViewModelTests : IDisposable
             Times.Never);
         _viewModel.StatusMessage.Should().Contain("cancelled");
         _viewModel.ExecutedSuccessCount.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task ApplyChangesAsync_ConfirmationDisclosesHiddenApprovedItems()
+    {
+        _viewModel.LoadPlan(CreateSampleExecutionPlan());
+        _viewModel.SelectedRuleFilter = "Test Invoices Rule";
+        string? confirmation = null;
+        _viewModel.ConfirmApplyHandler = (message, _) =>
+        {
+            confirmation = message;
+            return false;
+        };
+
+        await _viewModel.ApplyChangesAsync();
+
+        confirmation.Should().Contain("1 selected action(s) are hidden by the current filters");
     }
 
     [Fact]

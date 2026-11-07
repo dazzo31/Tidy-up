@@ -88,7 +88,9 @@ public static class ServiceConfiguration
         services.AddSingleton<IWatcherHealthMonitor, WatcherHealthMonitor>();
         services.AddSingleton<IFileMonitorService, FileMonitorService>();
         services.AddSingleton<IWatcherReconciler>(sp => (FileMonitorService)sp.GetRequiredService<IFileMonitorService>());
+#pragma warning disable CS0618 // Retained for backward-compatible DI resolution of legacy adapter
         services.AddSingleton<IImportExportService, ImportExportService>();
+#pragma warning restore CS0618
         services.AddSingleton<IExecutionPlanGenerator, ExecutionPlanGenerator>();
         services.AddSingleton<IRollbackEngine, RollbackEngine>();
         services.AddSingleton<IRuleValidator, RuleValidator>();
@@ -129,8 +131,6 @@ public static class ServiceConfiguration
         services.AddTransient<HistoryViewModel>();
         services.AddTransient<RuleEvaluationInspectorViewModel>();
         services.AddTransient<ExecutionSummaryViewModel>();
-        services.AddTransient<RuleConflictsViewModel>();
-        services.AddTransient<RuleRevisionDiffViewModel>();
         services.AddTransient<FoldersViewModel>();
         services.AddTransient<ActionEditorViewModel>();
 
@@ -140,7 +140,6 @@ public static class ServiceConfiguration
         services.AddTransient<Views.FoldersView>();
         services.AddTransient<Views.PreviewView>();
         services.AddTransient<Views.RuleEditor.RuleWizardView>();
-        services.AddTransient<Views.PreviewWindow>();
         services.AddTransient<Views.Dialogs.SafeguardConfirmationDialog>();
         services.AddTransient<Views.Dialogs.RuleDiagnosticsDialog>();
         services.AddTransient<Views.ExecutionSummaryWindow>();

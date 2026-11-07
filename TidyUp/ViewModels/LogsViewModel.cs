@@ -37,13 +37,19 @@ public partial class LogsViewModel : ObservableObject
     private DateTime _startDate = DateTime.Today.AddDays(-7);
 
     [ObservableProperty]
-    private DateTime _endDate = DateTime.Today.AddDays(1);
+    private DateTime _endDate = DateTime.Today;
 
     [ObservableProperty]
     private string _searchText = "";
 
     [ObservableProperty]
     private string _statusMessage = "";
+
+    [ObservableProperty]
+    private string _errorMessage = "";
+
+    [ObservableProperty]
+    private bool _isLoading;
 
     [ObservableProperty]
     private int _totalCount;
@@ -56,6 +62,12 @@ public partial class LogsViewModel : ObservableObject
 
     [ObservableProperty]
     private int _warningCount;
+
+    /// <summary>Gets the current retention policy without coupling diagnostics to the Settings view.</summary>
+    public Func<int> RetentionDaysProvider { get; set; } = () => 30;
+
+    /// <summary>Allows the destructive retention action to be verified without a UI dialog.</summary>
+    public Func<string, string, bool> ConfirmDeleteHandler { get; set; } = DefaultConfirmDelete;
 
     public LogsViewModel(
         IActionLogRepository logRepository,
@@ -121,6 +133,8 @@ public partial class LogsViewModel : ObservableObject
     [RelayCommand]
     private async Task LoadLogsAsync()
     {
+        IsLoading = true;
+        ErrorMessage = "";
         try
         {
             StatusMessage = "Loading logs...";
@@ -148,20 +162,36 @@ public partial class LogsViewModel : ObservableObject
         }
         catch (Exception ex)
         {
+            ErrorMessage = "Unable to load diagnostics. Check the application data store and try again.";
             StatusMessage = $"Error loading logs: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
         }
     }
 
     [RelayCommand]
     private async Task ApplyFiltersAsync()
     {
+        IsLoading = true;
+        ErrorMessage = "";
         try
         {
+            if (StartDate.Date > EndDate.Date)
+            {
+                StatusMessage = "The start date must be on or before the end date.";
+                return;
+            }
+
+            // The UI presents dates, not timestamps. Query the entire selected end day without
+            // showing users an artificial future date in the picker.
+            var inclusiveEndDate = EndDate.Date.AddDays(1).AddTicks(-1);
             var filtered = await _logRepository.GetFilteredAsync(
                 status: SelectedStatus,
                 ruleName: SelectedRule,
                 startDate: StartDate,
-                endDate: EndDate,
+                endDate: inclusiveEndDate,
                 searchText: string.IsNullOrWhiteSpace(SearchText) ? null : SearchText);
 
             Logs.Clear();
@@ -174,7 +204,12 @@ public partial class LogsViewModel : ObservableObject
         }
         catch (Exception ex)
         {
+            ErrorMessage = "Unable to apply diagnostic filters. Try again.";
             StatusMessage = $"Error applying filters: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
         }
     }
 
@@ -184,7 +219,7 @@ public partial class LogsViewModel : ObservableObject
         SelectedStatus = "All";
         SelectedRule = "All Rules";
         StartDate = DateTime.Today.AddDays(-7);
-        EndDate = DateTime.Today.AddDays(1);
+        EndDate = DateTime.Today;
         SearchText = "";
         await ApplyFiltersAsync();
     }
@@ -234,19 +269,37 @@ public partial class LogsViewModel : ObservableObject
     {
         try
         {
-            var cutoffDate = DateTime.UtcNow.AddDays(-30);
+            var retentionDays = Math.Max(1, RetentionDaysProvider());
+            var cutoffDate = DateTime.UtcNow.AddDays(-retentionDays);
+            var displayCutoff = cutoffDate.ToLocalTime().ToString("D");
+
+            if (!ConfirmDeleteHandler(
+                    $"Delete diagnostic entries older than {displayCutoff} ({retentionDays} day retention)?\n\nThis cannot be undone.",
+                    "Delete old diagnostics"))
+            {
+                StatusMessage = "Delete old diagnostics cancelled";
+                return;
+            }
+
             StatusMessage = "Deleting old logs...";
 
             await _logRepository.DeleteOlderThanAsync(cutoffDate);
             await LoadLogsAsync();
 
-            StatusMessage = "Old logs deleted successfully";
+            StatusMessage = $"Deleted diagnostics older than {displayCutoff}";
         }
         catch (Exception ex)
         {
             StatusMessage = $"Error deleting logs: {ex.Message}";
         }
     }
+
+    private static bool DefaultConfirmDelete(string message, string title) =>
+        System.Windows.MessageBox.Show(
+            message,
+            title,
+            System.Windows.MessageBoxButton.YesNo,
+            System.Windows.MessageBoxImage.Warning) == System.Windows.MessageBoxResult.Yes;
 
     [RelayCommand]
     private async Task ClearAllLogsAsync()
@@ -286,18 +339,4 @@ public partial class LogsViewModel : ObservableObject
         return value.Replace("\"", "\"\"");
     }
 
-    partial void OnSelectedStatusChanged(string value)
-    {
-        _ = ApplyFiltersAsync();
-    }
-
-    partial void OnSelectedRuleChanged(string value)
-    {
-        _ = ApplyFiltersAsync();
-    }
-
-    partial void OnSearchTextChanged(string value)
-    {
-        _ = ApplyFiltersAsync();
-    }
 }

@@ -6,43 +6,40 @@
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              mc:Ignorable="d" 
              d:DesignHeight="300" d:DesignWidth="450">
-    <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24">
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="480">
+    <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440">
             <!-- Icon Badge -->
             <Border x:Name="IconBadge"
-                    Style="{DynamicResource AccessibleEmptyStateBadge}"
-                    Margin="0,0,0,16">
+                    Style="{DynamicResource DsEmptyState.IconBadge}"
+                    Margin="0,0,0,12">
                 <materialDesign:PackIcon x:Name="IconGlyph"
                                         Kind="{Binding IconKind, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                        Foreground="{DynamicResource Win11AccentBrush}"
-                                        Width="32" Height="32"
+                                        Foreground="{DynamicResource DsAccentBrush}"
+                                        Width="24" Height="24"
                                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
 
             <!-- Title -->
             <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                       FontSize="16" FontWeight="SemiBold"
+                       Style="{StaticResource DsText.SectionTitle}"
                        HorizontalAlignment="Center" TextAlignment="Center"
-                       Foreground="{DynamicResource Win11TextPrimaryBrush}"/>
+                       AutomationProperties.HeadingLevel="Level2"/>
 
             <!-- Description -->
             <TextBlock Text="{Binding Description, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                       FontSize="13" TextWrapping="Wrap"
+                       Style="{StaticResource DsText.Secondary}"
                        HorizontalAlignment="Center"
-                       TextAlignment="Center" Margin="0,6,0,16"
-                       LineHeight="18"
-                       Foreground="{DynamicResource Win11TextSecondaryBrush}"/>
+                       TextAlignment="Center" Margin="0,4,0,16"/>
 
             <!-- Optional technical details (error variant) -->
             <Border x:Name="DetailsPanel" Visibility="Collapsed"
-                    Background="{DynamicResource Win11CodeSurfaceBrush}"
-                    BorderBrush="{DynamicResource Win11SubtleBorderBrush}"
+                    Background="{DynamicResource DsCodeSurfaceBrush}"
+                    BorderBrush="{DynamicResource DsBorderBrush}"
                     BorderThickness="1"
                     CornerRadius="4" Padding="10,8" Margin="0,0,0,16"
                     HorizontalAlignment="Stretch">
-                <TextBlock x:Name="DetailsText" FontSize="11" TextWrapping="Wrap"
-                           FontFamily="Consolas, Cascadia Code, monospace"
-                           Foreground="{DynamicResource Win11CodeTextBrush}"
+                <TextBlock x:Name="DetailsText" Style="{StaticResource DsText.Code}" TextWrapping="Wrap"
+                           Foreground="{DynamicResource DsCodeTextBrush}"
                            MaxHeight="120"/>
             </Border>
 
@@ -51,19 +48,18 @@
                     Command="{Binding ActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                     CommandParameter="{Binding ActionCommandParameter, RelativeSource={RelativeSource AncestorType=UserControl}}"
                     Visibility="{Binding ActionVisibility, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                    Style="{DynamicResource AccessibleButton}"
+                    Style="{DynamicResource DsButton.Primary}"
                     HorizontalAlignment="Center"
-                    Padding="16,6"/>
+                    AutomationProperties.Name="{Binding ActionText, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
 
             <!-- Optional secondary action (error variant: copy details) -->
             <Button x:Name="SecondaryButton" Visibility="Collapsed"
                     Content="{Binding SecondaryActionText, RelativeSource={RelativeSource AncestorType=UserControl}}"
                     Command="{Binding SecondaryActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                    Style="{StaticResource MaterialDesignFlatButton}"
+                    Style="{StaticResource DsButton.Ghost}"
                     HorizontalAlignment="Center"
-                    Margin="0,6,0,0"
-                    Padding="12,4"
-                    FontSize="12"/>
+                    Margin="0,8,0,0"
+                    AutomationProperties.Name="{Binding SecondaryActionText, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
         </StackPanel>
     </Grid>
 </UserControl>

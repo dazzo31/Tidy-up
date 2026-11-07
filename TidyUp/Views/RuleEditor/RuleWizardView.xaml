@@ -8,9 +8,9 @@
              xmlns:viewmodels="clr-namespace:TidyUp.ViewModels.RuleEditor"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=viewmodels:RuleWizardViewModel}"
-             Background="{DynamicResource MaterialDesignPaper}"
-             FontFamily="{materialDesign:MaterialDesignFont}"
-             TextElement.Foreground="{DynamicResource MaterialDesignBody}">
+             Background="{DynamicResource DsCanvasBrush}"
+             FontFamily="{StaticResource DsFontFamily}"
+             TextElement.Foreground="{DynamicResource DsTextPrimaryBrush}">
 
     <Grid>
         <Grid.RowDefinitions>
@@ -21,7 +21,7 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <materialDesign:ColorZone Grid.Row="0" Mode="PrimaryMid" Padding="14,10">
+        <Border Grid.Row="0" Style="{StaticResource DsSurface.Panel}" Padding="16,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -29,25 +29,25 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="AutoFix" Width="24" Height="24" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <materialDesign:PackIcon Kind="AutoFix" Foreground="{DynamicResource DsAccentBrush}" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,10,0"/>
                     <StackPanel>
-                        <TextBlock Text="Guided Rule Wizard" FontSize="16" FontWeight="Bold"/>
-                        <TextBlock Text="{Binding StageTitle}" FontSize="12" Opacity="0.85"/>
+                        <TextBlock Text="Rule setup" Style="{StaticResource DsText.SectionTitle}"/>
+                        <TextBlock Text="{Binding StageTitle}" Style="{StaticResource DsText.Caption}"/>
                     </StackPanel>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Rule Enabled:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource PrimaryHueMidForegroundBrush}" FontSize="12"/>
+                    <TextBlock Text="Enable rule" VerticalAlignment="Center" Margin="0,0,6,0" Style="{StaticResource DsText.Label}"/>
                     <CheckBox IsChecked="{Binding IsRuleEnabled}"
                               Style="{StaticResource MaterialDesignCheckBox}"
                               ToolTip="Toggle Rule Enabled state separately from saving"
-                              Foreground="{DynamicResource PrimaryHueMidForegroundBrush}"/>
+                              Foreground="{DynamicResource DsAccentBrush}"/>
                 </StackPanel>
             </Grid>
-        </materialDesign:ColorZone>
+        </Border>
 
         <!-- Stepper Progress Bar -->
-        <Border Grid.Row="1" Background="{DynamicResource MaterialDesignToolBarBackground}" Padding="20,10">
+        <Border Grid.Row="1" Background="{DynamicResource DsSurfaceBrush}" BorderBrush="{DynamicResource DsBorderBrush}" BorderThickness="0,0,0,1" Padding="20,10">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -61,8 +61,10 @@
 
                 <!-- Step 1 -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center">
-                    <Border Width="24" Height="24" CornerRadius="12" Background="{DynamicResource PrimaryHueMidBrush}" Margin="0,0,6,0">
-                        <TextBlock Text="1" Foreground="{DynamicResource PrimaryHueMidForegroundBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border Width="24" Height="24" CornerRadius="12" Background="{DynamicResource DsAccentBrush}" Margin="0,0,6,0">
+                        <TextBlock Foreground="{DynamicResource DsOnAccentBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="1"/><Style.Triggers><DataTrigger Binding="{Binding CurrentStage}" Value="Conditions"><Setter Property="Text" Value="✓"/></DataTrigger><DataTrigger Binding="{Binding CurrentStage}" Value="Actions"><Setter Property="Text" Value="✓"/></DataTrigger><DataTrigger Binding="{Binding CurrentStage}" Value="Review"><Setter Property="Text" Value="✓"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                        </TextBlock>
                     </Border>
                     <TextBlock Text="Folders" VerticalAlignment="Center" FontWeight="SemiBold"/>
                 </StackPanel>
@@ -77,18 +79,20 @@
                                 <Setter Property="Background" Value="{DynamicResource Win11NeutralSolidBrush}"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding CurrentStage}" Value="Conditions">
-                                        <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource DsAccentBrush}"/>
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding CurrentStage}" Value="Actions">
-                                        <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource DsAccentBrush}"/>
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding CurrentStage}" Value="Review">
-                                        <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource DsAccentBrush}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
-                        <TextBlock Text="2" Foreground="{DynamicResource PrimaryHueMidForegroundBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Foreground="{DynamicResource DsOnAccentBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="2"/><Style.Triggers><DataTrigger Binding="{Binding CurrentStage}" Value="Actions"><Setter Property="Text" Value="✓"/></DataTrigger><DataTrigger Binding="{Binding CurrentStage}" Value="Review"><Setter Property="Text" Value="✓"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                        </TextBlock>
                     </Border>
                     <TextBlock Text="Conditions" VerticalAlignment="Center" FontWeight="SemiBold"/>
                 </StackPanel>
@@ -103,15 +107,17 @@
                                 <Setter Property="Background" Value="{DynamicResource Win11NeutralSolidBrush}"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding CurrentStage}" Value="Actions">
-                                        <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource DsAccentBrush}"/>
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding CurrentStage}" Value="Review">
-                                        <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource DsAccentBrush}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
-                        <TextBlock Text="3" Foreground="{DynamicResource PrimaryHueMidForegroundBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Foreground="{DynamicResource DsOnAccentBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="3"/><Style.Triggers><DataTrigger Binding="{Binding CurrentStage}" Value="Review"><Setter Property="Text" Value="✓"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                        </TextBlock>
                     </Border>
                     <TextBlock Text="Actions" VerticalAlignment="Center" FontWeight="SemiBold"/>
                 </StackPanel>
@@ -126,12 +132,12 @@
                                 <Setter Property="Background" Value="{DynamicResource Win11NeutralSolidBrush}"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding CurrentStage}" Value="Review">
-                                        <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource DsAccentBrush}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
-                        <TextBlock Text="4" Foreground="{DynamicResource PrimaryHueMidForegroundBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Text="4" Foreground="{DynamicResource DsOnAccentBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <TextBlock Text="Review &amp; Dry Run" VerticalAlignment="Center" FontWeight="SemiBold"/>
                 </StackPanel>
@@ -198,7 +204,7 @@
         </Grid>
 
         <!-- Bottom Navigation Bar -->
-        <Border Grid.Row="3" Background="{DynamicResource MaterialDesignToolBarBackground}" Padding="16">
+        <Border Grid.Row="3" Background="{DynamicResource DsSurfaceBrush}" BorderBrush="{DynamicResource DsBorderBrush}" BorderThickness="0,1,0,0" Padding="16">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -210,7 +216,7 @@
 
                 <Button Grid.Column="0" Command="{Binding CancelCommand}"
                         IsCancel="True"
-                        Style="{StaticResource MaterialDesignOutlinedButton}">
+                        Style="{StaticResource DsButton.Secondary}">
                     <TextBlock Text="Cancel"/>
                 </Button>
 
@@ -221,7 +227,7 @@
                 <!-- Previous Button -->
                 <Button Grid.Column="2" Command="{Binding PreviousStageCommand}"
                         IsEnabled="{Binding CanGoPrevious}"
-                        Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,0">
+                        Style="{StaticResource DsButton.Secondary}" Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="ArrowLeft" VerticalAlignment="Center" Margin="0,0,4,0"/>
                         <TextBlock Text="Back" VerticalAlignment="Center"/>
@@ -231,7 +237,7 @@
                 <!-- Next Button -->
                 <Button Grid.Column="3" Command="{Binding NextStageCommand}"
                         Visibility="{Binding IsReviewStage, Converter={StaticResource InverseBooleanToVisibilityConverter}}"
-                        Style="{StaticResource MaterialDesignRaisedButton}">
+                        Style="{StaticResource DsButton.Primary}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="Next" VerticalAlignment="Center"/>
                         <materialDesign:PackIcon Kind="ArrowRight" VerticalAlignment="Center" Margin="4,0,0,0"/>
@@ -241,10 +247,7 @@
                 <!-- Create Rule Button (Final Stage) -->
                 <Button Grid.Column="4" Command="{Binding SaveRuleCommand}"
                         Visibility="{Binding IsReviewStage, Converter={StaticResource BooleanToVisibilityConverter}}"
-                        Style="{StaticResource MaterialDesignRaisedButton}"
-                        Background="{DynamicResource Win11SuccessSolidBrush}"
-                        BorderBrush="{DynamicResource Win11SuccessSolidBrush}"
-                        Foreground="{DynamicResource Win11OnSolidBrush}">
+                        Style="{StaticResource DsButton.Primary}">
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="CheckBold" VerticalAlignment="Center" Margin="0,0,4,0"/>
                         <TextBlock Text="Save Rule" VerticalAlignment="Center"/>

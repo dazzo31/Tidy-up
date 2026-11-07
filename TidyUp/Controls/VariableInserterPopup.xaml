@@ -3,8 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
     
-    <Border Background="{DynamicResource MaterialDesignPaper}"
-            BorderBrush="{DynamicResource MaterialDesignDivider}"
+    <Border Background="{DynamicResource DsSurfaceBrush}"
+            BorderBrush="{DynamicResource DsBorderBrush}"
             BorderThickness="1"
             CornerRadius="4"
             Width="350"
@@ -17,11 +17,11 @@
             
             <!-- Header -->
             <Border Grid.Row="0" 
-                    Background="{DynamicResource PrimaryHueMidBrush}"
+                    Background="{DynamicResource DsAccentBrush}"
                     Padding="12,8">
                 <TextBlock Text="Insert Variable" 
                           FontWeight="SemiBold"
-                          Foreground="{DynamicResource PrimaryHueMidForegroundBrush}"/>
+                          Foreground="{DynamicResource DsOnAccentBrush}"/>
             </Border>
             
             <!-- Variable List -->
@@ -46,7 +46,7 @@
                                                             Height="16"
                                                             VerticalAlignment="Center"
                                                             Margin="0,0,8,0"
-                                                            Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+                                                            Foreground="{DynamicResource DsAccentBrush}"/>
                                     
                                     <StackPanel Grid.Column="1">
                                         <TextBlock Text="{Binding Variable}" 

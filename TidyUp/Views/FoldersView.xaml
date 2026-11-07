@@ -30,7 +30,7 @@
                         <materialDesign:PackIcon Kind="FolderMultiple" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.7"/>
                         <StackPanel>
                             <TextBlock Text="{Binding TotalFoldersCount}" FontWeight="Bold" FontSize="14"/>
-                            <TextBlock Text="Total Folders" FontSize="10" Opacity="0.6"/>
+                            <TextBlock Text="Total Folders" FontSize="12" Opacity="0.6"/>
                         </StackPanel>
                     </StackPanel>
                 </materialDesign:Card>
@@ -40,7 +40,7 @@
                         <materialDesign:PackIcon Kind="CheckCircleOutline" Foreground="{DynamicResource Win11SuccessBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                         <StackPanel>
                             <TextBlock Text="{Binding AccessibleCount}" FontWeight="Bold" FontSize="14"/>
-                            <TextBlock Text="Accessible" FontSize="10" Opacity="0.6"/>
+                            <TextBlock Text="Accessible" FontSize="12" Opacity="0.6"/>
                         </StackPanel>
                     </StackPanel>
                 </materialDesign:Card>
@@ -50,67 +50,80 @@
                         <materialDesign:PackIcon Kind="AlertCircleOutline" Foreground="{DynamicResource Win11WarningBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                         <StackPanel>
                             <TextBlock Text="{Binding InaccessibleCount}" FontWeight="Bold" FontSize="14"/>
-                            <TextBlock Text="Attention Needed" FontSize="10" Opacity="0.6"/>
+                            <TextBlock Text="Attention Needed" FontSize="12" Opacity="0.6"/>
                         </StackPanel>
                     </StackPanel>
                 </materialDesign:Card>
             </StackPanel>
         </controls:PageHeader>
 
-        <!-- Quick Add Directory Panel -->
+        <!-- Quick Add Directory Panel (Responsive 2-Row Layout) -->
         <materialDesign:Card Grid.Row="1" Margin="0,0,0,16" Padding="14" UniformCornerRadius="8">
             <StackPanel>
                 <TextBlock Text="Add Monitored Directory" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
                 <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="220"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                    <TextBox Grid.Column="0"
-                             Text="{Binding NewFolderPathInput, UpdateSourceTrigger=PropertyChanged}"
-                             materialDesign:HintAssist.Hint="Folder path (e.g. C:\Users\User\Downloads)"
-                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                             Margin="0,0,8,0"
-                             AutomationProperties.Name="Folder path input"/>
+                    <!-- Row 0: Path input and Browse button -->
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
 
-                    <Button Grid.Column="1"
-                            Command="{Binding BrowseFolderCommand}"
-                            Style="{StaticResource MaterialDesignOutlinedButton}"
-                            Margin="0,0,8,0"
-                            ToolTip="Browse for directory">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="FolderOpen" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                            <TextBlock Text="Browse..." VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
+                        <TextBox Grid.Column="0"
+                                 Text="{Binding NewFolderPathInput, UpdateSourceTrigger=PropertyChanged}"
+                                 materialDesign:HintAssist.Hint="Folder path (e.g. C:\Users\User\Downloads)"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                 Margin="0,0,8,0"
+                                 AutomationProperties.Name="Folder path input"/>
 
-                    <CheckBox Grid.Column="2"
-                              Content="Subfolders"
-                              IsChecked="{Binding NewFolderIncludeSubfolders}"
-                              Style="{StaticResource MaterialDesignCheckBox}"
-                              VerticalAlignment="Center"
-                              Margin="0,0,12,0"
-                              ToolTip="Include all child subfolders"/>
+                        <Button Grid.Column="1"
+                                Command="{Binding BrowseFolderCommand}"
+                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                ToolTip="Browse for directory">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="FolderOpen" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <TextBlock Text="Browse..." VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
 
-                    <TextBox Grid.Column="3"
-                             Text="{Binding NewFolderExclusionsInput, UpdateSourceTrigger=PropertyChanged}"
-                             materialDesign:HintAssist.Hint="Exclusions (e.g. node_modules, .git)"
-                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                             Margin="0,0,8,0"
-                             AutomationProperties.Name="Exclusion patterns input"/>
+                    <!-- Row 1: Subfolders, Exclusions, and Add button -->
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
 
-                    <Button Grid.Column="4"
-                            Command="{Binding AddMonitoredFolderCommand}"
-                            Style="{StaticResource MaterialDesignRaisedButton}">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="Plus" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                            <TextBlock Text="Add Folder" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
+                        <CheckBox Grid.Column="0"
+                                  Content="Include subfolders"
+                                  IsChecked="{Binding NewFolderIncludeSubfolders}"
+                                  Style="{StaticResource MaterialDesignCheckBox}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,16,0"
+                                  ToolTip="Include all child subfolders"/>
+
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding NewFolderExclusionsInput, UpdateSourceTrigger=PropertyChanged}"
+                                 materialDesign:HintAssist.Hint="Exclusion patterns (comma-separated, e.g. node_modules, .git)"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                 Margin="0,0,12,0"
+                                 AutomationProperties.Name="Exclusion patterns input"/>
+
+                        <Button Grid.Column="2"
+                                Command="{Binding AddMonitoredFolderCommand}"
+                                Style="{StaticResource MaterialDesignRaisedButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Plus" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <TextBlock Text="Add Folder" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
                 </Grid>
             </StackPanel>
         </materialDesign:Card>
@@ -159,11 +172,19 @@
                           SelectionMode="Single"
                           Visibility="{Binding FilteredFolders.Count, Converter={StaticResource CountToVisibilityConverter}}">
                     <DataGrid.Columns>
-                        <!-- Status Badge -->
-                        <DataGridTemplateColumn Header="Status" Width="Auto" MinWidth="120">
+                        <!-- Independent operational state: do not conflate folder access, rule linkage, and monitoring. -->
+                        <DataGridTextColumn Header="Access" Binding="{Binding AccessStatus}" Width="120"/>
+                        <DataGridTextColumn Header="Rule link" Binding="{Binding RuleLinkStatus}" Width="120"/>
+                        <DataGridTextColumn Header="Monitoring" Binding="{Binding MonitoringStatus}" Width="110"/>
+                        <DataGridTemplateColumn Header="Ready" Width="Auto" MinWidth="80">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <controls:StatusBadge Margin="4" Status="{Binding Status}"/>
+                                    <Grid>
+                                        <TextBlock Text="Ready" Foreground="{DynamicResource DsSuccessBrush}"
+                                                   Visibility="{Binding IsReady, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                        <TextBlock Text="Needs attention" Foreground="{DynamicResource DsWarningBrush}"
+                                                   Visibility="{Binding IsReady, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
+                                    </Grid>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
@@ -173,7 +194,7 @@
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel VerticalAlignment="Center" Margin="4">
-                                        <TextBlock Text="{Binding Path}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Path}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
                                         <TextBlock Text="{Binding PermissionStatus}" FontSize="11" Opacity="0.7"/>
                                         <StackPanel Orientation="Horizontal" Margin="0,2,0,0"
                                                     Visibility="{Binding IsTransientLocation, Converter={StaticResource BooleanToVisibilityConverter}}"
@@ -201,8 +222,8 @@
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
 
-                        <!-- Linked Rules -->
-                        <DataGridTemplateColumn Header="Linked Rules" Width="180">
+                        <!-- Linked rule detail -->
+                        <DataGridTemplateColumn Header="Linked rule detail" Width="180">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel VerticalAlignment="Center" Margin="4">
@@ -214,7 +235,7 @@
                         </DataGridTemplateColumn>
 
                         <!-- Actions Column -->
-                        <DataGridTemplateColumn Header="Actions" Width="150">
+                        <DataGridTemplateColumn Header="Actions" Width="430">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
@@ -226,34 +247,53 @@
                                                      Margin="0,0,4,0"/>
 
                                         <!-- Scan Now -->
-                                        <Button Style="{StaticResource MaterialDesignIconButton}"
+                                        <Button Style="{StaticResource DsButton.Secondary}"
                                                 Command="{Binding DataContext.ScanFolderNowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}"
                                                 ToolTip="{Binding ScanTooltip}"
                                                 AutomationProperties.Name="Scan folder now"
-                                                IsEnabled="{Binding CanScan}"
-                                                Width="28" Height="28">
-                                            <materialDesign:PackIcon Kind="Magnify" Width="16" Height="16"/>
+                                                IsEnabled="{Binding CanScan}">
+                                            <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Magnify" Width="16" Height="16" Margin="0,0,4,0"/><TextBlock Text="Scan"/></StackPanel>
                                         </Button>
 
                                         <!-- Open in Explorer -->
-                                        <Button Style="{StaticResource MaterialDesignIconButton}"
+                                        <Button Style="{StaticResource DsButton.Secondary}"
                                                 Command="{Binding DataContext.OpenInExplorerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}"
                                                 ToolTip="Open directory in Windows Explorer"
-                                                AutomationProperties.Name="Open folder in Explorer"
-                                                Width="28" Height="28">
-                                            <materialDesign:PackIcon Kind="FolderOpen" Width="16" Height="16"/>
+                                                AutomationProperties.Name="Open folder in Explorer">
+                                            <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="FolderOpen" Width="16" Height="16" Margin="0,0,4,0"/><TextBlock Text="Open"/></StackPanel>
+                                        </Button>
+
+                                        <!-- Open linked rule or start a new one for a standalone folder -->
+                                        <Button Style="{StaticResource DsButton.Secondary}"
+                                                Command="{Binding DataContext.EditLinkedRulesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                ToolTip="Open linked rule or create a rule"
+                                                AutomationProperties.Name="Open linked rule or create a rule">
+                                            <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="LinkVariant" Width="16" Height="16" Margin="0,0,4,0"/><TextBlock Text="Rule"/></StackPanel>
                                         </Button>
 
                                         <!-- Pause / Resume -->
-                                        <Button Style="{StaticResource MaterialDesignIconButton}"
+                                        <Button Style="{StaticResource DsButton.Secondary}"
                                                 Command="{Binding DataContext.TogglePauseWatcherCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}"
-                                                ToolTip="Pause or resume monitoring of this folder"
-                                                AutomationProperties.Name="Pause or resume monitoring"
-                                                Width="28" Height="28">
-                                            <materialDesign:PackIcon Kind="PauseCircleOutline" Width="16" Height="16"/>
+                                                ToolTip="{Binding PauseResumeLabel}"
+                                                AutomationProperties.Name="{Binding PauseResumeLabel}">
+                                            <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="{Binding PauseResumeIcon}" Width="16" Height="16" Margin="0,0,4,0"/><TextBlock Text="{Binding PauseResumeLabel}"/></StackPanel>
+                                        </Button>
+
+                                        <!-- Only standalone catalog entries can be removed from this workspace. -->
+                                        <Button Style="{StaticResource DsButton.Danger}"
+                                                Command="{Binding DataContext.RemoveStandaloneFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                ToolTip="Remove standalone folder"
+                                                AutomationProperties.Name="Remove standalone folder"
+                                                IsEnabled="{Binding IsStandalone}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="DeleteOutline" Width="16" Height="16" Margin="0,0,4,0"/>
+                                                <TextBlock Text="Remove"/>
+                                            </StackPanel>
                                         </Button>
                                     </StackPanel>
                                 </DataTemplate>

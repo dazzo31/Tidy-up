@@ -121,7 +121,10 @@ public partial class App : Application
             // Apply the saved theme (and follow later changes) before any window is created
             try
             {
-                _serviceProvider.GetRequiredService<TidyUp.Services.Theming.IThemeService>().Attach(AppSettings);
+                if (AppSettings != null)
+                {
+                    _serviceProvider.GetRequiredService<TidyUp.Services.Theming.IThemeService>().Attach(AppSettings);
+                }
             }
             catch
             {
@@ -129,7 +132,7 @@ public partial class App : Application
             }
 
             // First run: show the setup wizard once, before any main window exists
-            if (AppSettings.ShowFirstRunWizard)
+            if (AppSettings?.ShowFirstRunWizard == true)
             {
                 try
                 {

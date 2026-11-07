@@ -6,6 +6,7 @@ using TidyUp.Data.Repositories;
 using TidyUp.Models.Enums;
 using TidyUp.Services;
 using TidyUp.Services.Monitoring;
+using TidyUp.Services.Rules;
 using TidyUp.Services.State;
 using TidyUp.Tests.TestInfrastructure;
 using TidyUp.ViewModels;
@@ -16,7 +17,6 @@ namespace TidyUp.Tests.Unit.ViewModels;
 public class MainWindowStatusAndHealthTests : IDisposable
 {
     private readonly Mock<IRuleRepository> _ruleRepoMock = new();
-    private readonly Mock<IImportExportService> _importExportMock = new();
     private readonly Mock<IWatcherHealthMonitor> _healthMonitorMock = new();
     private readonly IApplicationStateManager _stateManager = new ApplicationStateManager();
     private readonly IsolatedAppData _appData = new();
@@ -37,7 +37,7 @@ public class MainWindowStatusAndHealthTests : IDisposable
     {
         return new MainWindowViewModel(
             _ruleRepoMock.Object,
-            _importExportMock.Object,
+            _serviceProvider.GetRequiredService<IRuleSerializationService>(),
             _serviceProvider,
             _stateManager,
             _healthMonitorMock.Object);
@@ -51,7 +51,7 @@ public class MainWindowStatusAndHealthTests : IDisposable
 
         var vm = CreateViewModel();
 
-        vm.StateBadgeText.Should().Be("IDLE");
+        vm.StateBadgeText.Should().Be("Idle");
         vm.HasActiveAlerts.Should().BeFalse();
         vm.AlertCount.Should().Be(0);
         vm.StateBadgeTooltip.Should().Contain("Application is idle");
@@ -69,7 +69,7 @@ public class MainWindowStatusAndHealthTests : IDisposable
         var vm = CreateViewModel();
         _stateManager.TransitionTo(ApplicationLifecycleState.MonitoringRunning);
 
-        vm.StateBadgeText.Should().Be("MONITORING ACTIVE");
+        vm.StateBadgeText.Should().Be("Monitoring active");
         vm.StateBadgeBackground.Should().Be(TidyUp.Styles.ThemeTokens.SuccessBackground);
         vm.HasActiveAlerts.Should().BeFalse();
         vm.StateBadgeTooltip.Should().Contain("File system monitoring is active and healthy");
@@ -100,7 +100,7 @@ public class MainWindowStatusAndHealthTests : IDisposable
         vm.HasActiveAlerts.Should().BeTrue();
         vm.AlertBadgeText.Should().Be("1 Alert");
         vm.AlertBadgeTooltip.Should().Contain("Buffer overflow occurred");
-        vm.StateBadgeText.Should().Be("MONITORING (DEGRADED)");
+        vm.StateBadgeText.Should().Be("Monitoring (degraded)");
         vm.StateBadgeBackground.Should().Be(TidyUp.Styles.ThemeTokens.WarningBackground);
         vm.StateBadgeForeground.Should().Be(TidyUp.Styles.ThemeTokens.Warning);
         vm.StateBadgeIcon.Should().Be("AlertCircle");
@@ -139,7 +139,7 @@ public class MainWindowStatusAndHealthTests : IDisposable
 
         vm.AlertCount.Should().Be(0);
         vm.HasActiveAlerts.Should().BeFalse();
-        vm.StateBadgeText.Should().Be("MONITORING ACTIVE");
+        vm.StateBadgeText.Should().Be("Monitoring active");
         vm.StateBadgeBackground.Should().Be(TidyUp.Styles.ThemeTokens.SuccessBackground);
     }
 }

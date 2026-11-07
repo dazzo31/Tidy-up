@@ -19,30 +19,21 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Header and Action Breakdown Badges -->
+        <!-- Header: generate a frozen preview from an explicitly selected rule. -->
         <controls:PageHeader Grid.Row="0" Margin="0,0,0,12"
-                             Title="Preview &amp; Review"
+                             Title="Review changes"
                              Subtitle="{Binding PlanHeaderInfo}">
-            <!-- Operation Breakdown Summary Bar -->
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <Border Background="{DynamicResource Win11InfoBackgroundBrush}" CornerRadius="4" Padding="8,4" Margin="0,0,6,0">
-                    <TextBlock Text="{Binding MoveCount, StringFormat='Move: {0}'}" Foreground="{DynamicResource Win11InfoBrush}" FontWeight="SemiBold" FontSize="11"/>
-                </Border>
-                <Border Background="{DynamicResource Win11TealBackgroundBrush}" CornerRadius="4" Padding="8,4" Margin="0,0,6,0">
-                    <TextBlock Text="{Binding CopyCount, StringFormat='Copy: {0}'}" Foreground="{DynamicResource Win11TealBrush}" FontWeight="SemiBold" FontSize="11"/>
-                </Border>
-                <Border Background="{DynamicResource Win11PurpleBackgroundBrush}" CornerRadius="4" Padding="8,4" Margin="0,0,6,0">
-                    <TextBlock Text="{Binding RenameCount, StringFormat='Rename: {0}'}" Foreground="{DynamicResource Win11PurpleBrush}" FontWeight="SemiBold" FontSize="11"/>
-                </Border>
-                <Border Background="{DynamicResource Win11ErrorBackgroundBrush}" CornerRadius="4" Padding="8,4" Margin="0,0,6,0">
-                    <TextBlock Text="{Binding DeleteCount, StringFormat='Recycle: {0}'}" Foreground="{DynamicResource Win11ErrorBrush}" FontWeight="SemiBold" FontSize="11"/>
-                </Border>
-                <Border Background="{DynamicResource Win11WarningBackgroundBrush}" CornerRadius="4" Padding="8,4" Margin="0,0,8,0">
-                    <TextBlock Text="{Binding ConflictCount, StringFormat='Conflicts: {0}'}" Foreground="{DynamicResource Win11WarningBrush}" FontWeight="Bold" FontSize="11"/>
-                </Border>
+                <ComboBox ItemsSource="{Binding AvailableRules}" SelectedItem="{Binding CurrentRule}"
+                          DisplayMemberPath="Name" Width="190" Margin="0,0,8,0"
+                          Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          materialDesign:HintAssist.Hint="Rule" AutomationProperties.Name="Rule to preview"/>
+                <Button Content="Generate preview" Command="{Binding GeneratePreviewCommand}"
+                        Style="{StaticResource DsButton.Primary}" Margin="0,0,8,0"
+                        ToolTip="Simulate the selected rule without changing files"
+                        AutomationProperties.Name="Generate preview"/>
                 <Button Command="{Binding RefreshPreviewCommand}"
-                        Style="{StaticResource MaterialDesignOutlinedButton}"
-                        Height="28" Padding="8,0" FontSize="11"
+                        Style="{StaticResource DsButton.Secondary}"
                         ToolTip="Refresh preview simulation against monitored folders"
                         AutomationProperties.Name="Refresh preview">
                     <StackPanel Orientation="Horizontal">
@@ -50,6 +41,13 @@
                         <TextBlock Text="Refresh" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
+                <TextBlock Text="{Binding MoveCount, StringFormat='Move {0}'}" Style="{StaticResource DsText.Caption}" Margin="12,0,6,0" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding CopyCount, StringFormat='Copy {0}'}" Style="{StaticResource DsText.Caption}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding RenameCount, StringFormat='Rename {0}'}" Style="{StaticResource DsText.Caption}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding RecycleBinCount, StringFormat='Recycle bin {0}'}" Style="{StaticResource DsText.Caption}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding PermanentDeleteCount, StringFormat='Permanent delete {0}'}" Foreground="{DynamicResource DsCriticalBrush}" Style="{StaticResource DsText.Caption}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding OtherActionCount, StringFormat='Other {0}'}" Style="{StaticResource DsText.Caption}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding ConflictCount, StringFormat='Conflicts {0}'}" Foreground="{DynamicResource DsWarningBrush}" Style="{StaticResource DsText.Caption}" VerticalAlignment="Center"/>
             </StackPanel>
         </controls:PageHeader>
 
@@ -63,59 +61,62 @@
         </Border>
 
         <!-- Filter & Control Toolbar -->
-        <materialDesign:Card Grid.Row="2" Margin="0,0,0,12" Padding="10,6" UniformCornerRadius="6">
-            <DockPanel>
+        <materialDesign:Card Grid.Row="2" Margin="0,0,0,12" Padding="10,8" UniformCornerRadius="6">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- Search and Filters -->
+                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         materialDesign:HintAssist.Hint="Search paths..."
+                         materialDesign:TextFieldAssist.HasClearButton="True"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         Width="180" Margin="0,0,8,4"
+                         materialDesign:HintAssist.IsFloating="False"
+                         AutomationProperties.Name="Search preview items"/>
+
+                <ComboBox ItemsSource="{Binding RuleFilterOptions}"
+                          SelectedItem="{Binding SelectedRuleFilter}"
+                          Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          Width="130" Margin="0,0,8,4"
+                          materialDesign:HintAssist.Hint="Rule"
+                          materialDesign:HintAssist.IsFloating="False"
+                          AutomationProperties.HelpText="Show only operations from one rule"
+                          AutomationProperties.Name="Filter by rule"/>
+
+                <ComboBox ItemsSource="{Binding ActionTypeFilterOptions}"
+                          SelectedItem="{Binding SelectedActionTypeFilter}"
+                          Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          Width="120" Margin="0,0,8,4"
+                          materialDesign:HintAssist.Hint="Action type"
+                          materialDesign:HintAssist.IsFloating="False"
+                          AutomationProperties.HelpText="Show only one kind of operation"
+                          AutomationProperties.Name="Filter by action type"/>
+
+                <CheckBox Content="Conflicts Only"
+                          IsChecked="{Binding ShowConflictsOnly}"
+                          Style="{StaticResource MaterialDesignCheckBox}"
+                          FontSize="11" Margin="0,0,8,4" VerticalAlignment="Center"/>
+
+                <CheckBox Content="Deletions Only"
+                          IsChecked="{Binding ShowDeletionsOnly}"
+                          Style="{StaticResource MaterialDesignCheckBox}"
+                          FontSize="11" Margin="0,0,12,4" VerticalAlignment="Center"/>
+
                 <!-- Quick Selection Controls -->
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="Approve All" 
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
+                    <TextBlock Text="{Binding SelectionScopeMessage}"
+                               Style="{StaticResource DsText.Caption}"
+                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <Button Content="Select visible"
                             Command="{Binding ApproveAllCommand}" 
                             Style="{StaticResource MaterialDesignOutlinedButton}" 
-                            Height="28" Padding="8,0" Margin="0,0,6,0" FontSize="11"/>
-                    <Button Content="Reject All" 
+                            MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="10,0" Margin="0,0,6,0" FontSize="11"
+                            AutomationProperties.Name="Select visible preview actions"/>
+                    <Button Content="Clear visible"
                             Command="{Binding RejectAllCommand}" 
                             Style="{StaticResource MaterialDesignOutlinedButton}" 
-                            Height="28" Padding="8,0" FontSize="11"/>
+                            MinHeight="{StaticResource DsControlHeightDense}" Height="32" Padding="10,0" FontSize="11"
+                            AutomationProperties.Name="Clear visible preview actions"/>
                 </StackPanel>
-
-                <!-- Search and Filters -->
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                             materialDesign:HintAssist.Hint="Search paths..."
-                             materialDesign:TextFieldAssist.HasClearButton="True"
-                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                             Width="220" Margin="0,0,10,0"
-                             materialDesign:HintAssist.IsFloating="False"
-                             AutomationProperties.Name="Search preview items"/>
-
-                    <ComboBox ItemsSource="{Binding RuleFilterOptions}"
-                              SelectedItem="{Binding SelectedRuleFilter}"
-                              Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                              Width="150" Margin="0,0,8,0"
-                              materialDesign:HintAssist.Hint="Rule"
-                              materialDesign:HintAssist.IsFloating="False"
-                              AutomationProperties.HelpText="Show only operations from one rule"
-                              AutomationProperties.Name="Filter by rule"/>
-
-                    <ComboBox ItemsSource="{Binding ActionTypeFilterOptions}"
-                              SelectedItem="{Binding SelectedActionTypeFilter}"
-                              Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                              Width="130" Margin="0,0,12,0"
-                              materialDesign:HintAssist.Hint="Action type"
-                              materialDesign:HintAssist.IsFloating="False"
-                              AutomationProperties.HelpText="Show only one kind of operation"
-                              AutomationProperties.Name="Filter by action type"/>
-
-                    <CheckBox Content="Conflicts Only"
-                              IsChecked="{Binding ShowConflictsOnly}"
-                              Style="{StaticResource MaterialDesignCheckBox}"
-                              FontSize="12" Margin="0,0,12,0"/>
-
-                    <CheckBox Content="Deletions Only"
-                              IsChecked="{Binding ShowDeletionsOnly}"
-                              Style="{StaticResource MaterialDesignCheckBox}"
-                              FontSize="12"/>
-                </StackPanel>
-            </DockPanel>
+            </WrapPanel>
         </materialDesign:Card>
 
         <!-- Central Workspace with Side-by-Side DataGrid and Explainability Drawer -->
@@ -132,7 +133,7 @@
                     <controls:EmptyStateControl
                         IconKind="EyeCheckOutline"
                         Title="No Preview Data Available"
-                        Description="No simulation plan has been executed. Select a rule or run preview from the Rules view."
+                        Description="Choose a rule above, then generate a safe simulation before applying changes."
                         Visibility="{Binding FilteredItems.Count, Converter={StaticResource CountToVisibilityConverter}, ConverterParameter=Zero}"
                         Margin="0,60"/>
 
@@ -158,6 +159,7 @@
                                         <CheckBox IsChecked="{Binding IsApproved, UpdateSourceTrigger=PropertyChanged}"
                                                   IsEnabled="{Binding CanToggleApproval}"
                                                   HorizontalAlignment="Center"
+                                                  ToolTip="Approval is unavailable for executed, skipped, or conflict actions."
                                                   AutomationProperties.Name="Approve planned action"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -171,7 +173,7 @@
                                                 CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" Margin="4">
                                             <TextBlock Text="{Binding StatusBadgeText}"
                                                        styles:ThemeBrush.Foreground="{Binding StatusBadgeForeground}"
-                                                       FontWeight="Bold" FontSize="10"/>
+                                                       FontWeight="Bold" FontSize="11"/>
                                         </Border>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -185,7 +187,7 @@
                                                 CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" Margin="4">
                                             <TextBlock Text="{Binding ActionBadgeText}"
                                                        styles:ThemeBrush.Foreground="{Binding ActionBadgeForeground}"
-                                                       FontWeight="SemiBold" FontSize="10"/>
+                                                       FontWeight="SemiBold" FontSize="11"/>
                                         </Border>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -194,12 +196,20 @@
                             <!-- Source File Path -->
                             <DataGridTextColumn Header="Original Source Path" 
                                                 Binding="{Binding SourcePath}" 
-                                                Width="*" MinWidth="220"/>
+                                                Width="*" MinWidth="220">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="ToolTip" Value="{Binding SourcePath}"/></Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
 
                             <!-- Proposed Target Path -->
                             <DataGridTextColumn Header="Target Destination" 
                                                 Binding="{Binding TargetPath}" 
-                                                Width="*" MinWidth="220"/>
+                                                Width="*" MinWidth="220">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="ToolTip" Value="{Binding TargetPath}"/></Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
 
                             <!-- Matching Rule -->
                             <DataGridTextColumn Header="Rule" 
@@ -219,8 +229,8 @@
             <Border Grid.Column="1" 
                     Width="320" 
                     Margin="12,0,0,0" 
-                    Background="{DynamicResource MaterialDesignCardBackground}"
-                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+                    Background="{DynamicResource DsSurfaceBrush}"
+                    BorderBrush="{DynamicResource DsBorderBrush}"
                     BorderThickness="1"
                     CornerRadius="8"
                     Padding="14"
@@ -229,9 +239,11 @@
                     <!-- Drawer Header -->
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
                         <Button DockPanel.Dock="Right" 
-                                Style="{StaticResource MaterialDesignIconButton}"
-                                Command="{Binding ToggleExplainDrawerCommand}"
-                                Width="24" Height="24">
+                                Style="{StaticResource DsButton.Icon}"
+                                ToolTip="Close Condition Inspector"
+                                AutomationProperties.Name="Close Condition Inspector"
+                                Command="{Binding ToggleExplainDrawerCommand}">
+
                             <materialDesign:PackIcon Kind="Close" Width="16" Height="16"/>
                         </Button>
                         <StackPanel>
@@ -244,10 +256,10 @@
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel>
                             <!-- File Summary Card -->
-                            <Border Background="{DynamicResource MaterialDesignToolBarBackground}"
+                            <Border Background="{DynamicResource DsSurfaceSubtleBrush}"
                                     CornerRadius="6" Padding="10" Margin="0,0,0,12">
                                 <StackPanel>
-                                    <TextBlock Text="Target File" FontSize="10" Opacity="0.6" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Target File" FontSize="12" Opacity="0.6" FontWeight="SemiBold"/>
                                     <TextBlock Text="{Binding SelectedItem.SourcePath}" FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                     <TextBlock Text="{Binding SelectedFileExplanation.MatchSummary}" FontSize="11" Opacity="0.8" Margin="0,6,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
@@ -258,7 +270,7 @@
                             <ItemsControl ItemsSource="{Binding SelectedFileExplanation.ConditionResults}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border BorderBrush="{DynamicResource MaterialDesignDivider}"
+                                        <Border BorderBrush="{DynamicResource DsBorderBrush}"
                                                 BorderThickness="0,0,0,1" Padding="0,6">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
@@ -280,9 +292,9 @@
                                                 <StackPanel Grid.Column="1">
                                                     <DockPanel>
                                                         <TextBlock Text="{Binding ConditionType}" FontWeight="SemiBold" FontSize="11"/>
-                                                        <TextBlock Text="{Binding Operator}" Opacity="0.6" FontSize="10" Margin="6,0,0,0"/>
+                                                        <TextBlock Text="{Binding Operator}" Opacity="0.6" FontSize="12" Margin="6,0,0,0"/>
                                                     </DockPanel>
-                                                    <TextBlock Text="{Binding DetailMessage}" FontSize="10" Opacity="0.8" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                    <TextBlock Text="{Binding DetailMessage}" FontSize="12" Opacity="0.8" TextWrapping="Wrap" Margin="0,2,0,0"/>
                                                 </StackPanel>
                                             </Grid>
                                         </Border>

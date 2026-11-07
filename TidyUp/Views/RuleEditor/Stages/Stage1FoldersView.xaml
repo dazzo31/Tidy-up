@@ -18,7 +18,7 @@
         </Grid.RowDefinitions>
 
         <!-- Step Instructions -->
-        <Border Grid.Row="0" Margin="0,0,0,16" Padding="12" CornerRadius="6" Background="{DynamicResource MaterialDesignToolBarBackground}">
+        <Border Grid.Row="0" Margin="0,0,0,16" Padding="12" CornerRadius="6" Background="{DynamicResource DsSurfaceSubtleBrush}">
             <StackPanel>
                 <TextBlock Text="Step 1: Configure Rule Name &amp; Monitored Folders"
                            Style="{StaticResource MaterialDesignSubtitle1TextBlock}"
@@ -115,7 +115,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border Margin="0,0,0,8" Padding="12" CornerRadius="6"
-                                        Background="{DynamicResource MaterialDesignToolBarBackground}">
+                                        Background="{DynamicResource DsSurfaceSubtleBrush}">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/>
@@ -127,7 +127,7 @@
 
                                         <materialDesign:PackIcon Grid.Column="0" Kind="Folder"
                                                                 Width="24" Height="24"
-                                                                Foreground="{DynamicResource PrimaryHueMidBrush}"
+                                                                Foreground="{DynamicResource DsAccentBrush}"
                                                                 VerticalAlignment="Center" Margin="0,0,10,0"/>
 
                                         <TextBlock Grid.Column="1" Text="{Binding Path}"
@@ -148,9 +148,12 @@
                                         <Button Grid.Column="4"
                                                 Command="{Binding DataContext.RemoveFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}"
-                                                Style="{StaticResource MaterialDesignIconButton}"
-                                                Foreground="{DynamicResource Win11ErrorBrush}" ToolTip="Remove Folder">
-                                            <materialDesign:PackIcon Kind="TrashCanOutline"/>
+                                                Style="{StaticResource DsButton.Danger}"
+                                                ToolTip="Remove folder">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="TrashCanOutline" Margin="0,0,4,0"/>
+                                                <TextBlock Text="Remove"/>
+                                            </StackPanel>
                                         </Button>
                                     </Grid>
                                 </Border>

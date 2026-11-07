@@ -132,7 +132,8 @@ public class PreviewWorkspaceAndExplainabilityTests : IDisposable
         vm.MoveCount.Should().Be(1);
         vm.CopyCount.Should().Be(1);
         vm.RenameCount.Should().Be(1);
-        vm.DeleteCount.Should().Be(1);
+        vm.RecycleBinCount.Should().Be(0);
+        vm.PermanentDeleteCount.Should().Be(1);
         vm.FilteredItems.Should().HaveCount(4);
     }
 
