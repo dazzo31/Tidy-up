@@ -29,9 +29,9 @@ public class SettingsAboutTests
     {
         var vm = CreateViewModel();
 
-        // The csproj pins <Version>1.2.0</Version>, so the assembly version must agree with what we show.
+        // The csproj pins <Version>1.2.1</Version>, so the assembly version must agree with what we show.
         var assemblyVersion = typeof(AppVersionInfo).Assembly.GetName().Version!;
-        assemblyVersion.ToString(3).Should().Be("1.2.0");
+        assemblyVersion.ToString(3).Should().Be("1.2.1");
         vm.VersionText.Should().StartWith(assemblyVersion.ToString(3));
     }
 
